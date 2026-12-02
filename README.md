@@ -43,6 +43,32 @@ npm run dev
 
 Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development proxy forwards `/devices` to the FastAPI service.
 
+## Evidence Screenshots
+
+The ordered evidence set is in `Results Screenshots/`; its companion HTML index is `Results Screenshots/evidence.html`.
+
+| Order | File | What it documents |
+| --- | --- | --- |
+| 01 | `01-api-endpoints-overview.png` | Collapsed Swagger route groups for devices, alerts, and health. |
+| 02 | `02-swagger-api-execution-proof.png` | Expanded Swagger page with captured GET, POST, PATCH, probe, and alerts responses. This is a historical capture from 2026-11-30, before list filters and pagination were added; its “No parameters” label and sample records are not the current API state. |
+| 03 | `03-device-list-and-summary.png` | Device inventory and summary endpoint responses. |
+| 04 | `04-offline-status-update-and-alerts.png` | An online-to-offline update and the resulting alert workflow. |
+| 05 | `05-persisted-state-after-restart.png` | Device records returned after restarting the service. |
+| 06 | `06-test-run-26-passed.png` | An earlier 26-test run. |
+| 07 | `07-sqlite-persistence-git-commit.png` | SQLite persistence and database ignore-rule commit. |
+| 08 | `08-health-response-request-id.png` | Health response carrying its request ID. |
+| 09 | `09-patch-trace-events.png` and `09-patch-trace-events.jsonl` | Correlated status-change, alert-created, and request-completed events. |
+| 10 | `10-alert-persistence-check.png` and `10-alert-persistence-check.txt` | Alert counts before/after a transition and after a repeated offline update. |
+| 11 | `11-alerts-api-response.png` | Persisted alerts returned by `GET /alerts`. |
+| 12 | `12-redaction-test-output.png` and `12-redaction-test.jsonl` | Sensitive-field masking in structured logs. |
+| 13 | `13-full-pytest-result.png` and `13-full-pytest-result.txt` | Earlier full test result: 32 passed, 1 warning. |
+| 14 | `14-final-git-commit.png` and `14-final-git-commit.txt` | The request-tracing implementation commit. |
+| 15 | `15-react-dashboard-desktop.png` | Current desktop dashboard with API-backed counts and inventory rows. |
+| 16 | `16-react-dashboard-mobile.png` | Responsive mobile dashboard and scrollable inventory table. |
+| 17 | `17-frontend-build.txt` | Successful Vite production build and lint output. |
+
+The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8000/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
+
 ## Request IDs and Logs
 
 Each HTTP response includes `X-Request-ID`. A caller may provide a 1-64 character value containing only letters, numbers, underscores, or hyphens; otherwise NetPulse generates a UUID hex value. `request_id` correlates events from one HTTP request. `device_id` identifies a persisted device and may appear in multiple requests.

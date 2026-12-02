@@ -24,46 +24,51 @@ small { color: #51616d; }
 <main>
 <header id="overview">
 <h1>NetPulse Submission Evidence</h1>
-<p>Captured 2026-11-30. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
+<p>Evidence captured 2026-11-30 to 2026-12-02. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
 </header>
 <section id="endpoints">
 <h2>1. Existing API endpoints</h2>
 <p>Swagger UI routes overview: <strong>01-api-endpoints-overview.png</strong></p>
-<p>Device list and summary responses: <strong>02-device-list-and-summary.png</strong></p>
+<p>Device list and summary responses: <strong>03-device-list-and-summary.png</strong></p>
 <p>Documented groups and routes: devices (list, create, summary, probe, get, status update), alerts (list), health.</p>
 </section>
+<section id="swagger-execution">
+<h2>2. Expanded Swagger execution proof</h2>
+<p><strong>02-swagger-api-execution-proof.png</strong> shows the expanded interactive API documentation with captured successful GET, POST, PATCH, probe, and alerts responses.</p>
+<p><small>This capture is from 2026-11-30, before Hands-on 5 added device-list filters and pagination. Its “No parameters” label and sample records describe that earlier run, not the current API or live database.</small></p>
+</section>
 <section id="response">
-<h2>2. Response request ID</h2>
-<p>Swagger health response screenshot: <strong>07-health-response-request-id.png</strong></p>
+<h2>3. Response request ID</h2>
+<p>Swagger health response screenshot: <strong>08-health-response-request-id.png</strong></p>
 <pre>HTTP 200
 x-request-id: 993d28ba36e84c0b85810757b15a1668
 {"status":"ok"}</pre>
 </section>
 <section id="trace">
-<h2>3. PATCH events sharing lab-trace-401</h2>
+<h2>4. PATCH events sharing lab-trace-401</h2>
 <p>Device <strong>d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0</strong>; response was HTTP 200 with x-request-id: lab-trace-401.</p>
-<p>PATCH response screenshot: <strong>03-offline-status-update-and-alerts.png</strong>. Structured events: <strong>08-patch-trace-events.png</strong> and <strong>08-patch-trace-events.jsonl</strong>.</p>
+<p>PATCH response screenshot: <strong>04-offline-status-update-and-alerts.png</strong>. Structured events: <strong>09-patch-trace-events.png</strong> and <strong>09-patch-trace-events.jsonl</strong>.</p>
 <pre>{"device_id":"d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0","previous_status":"online","status":"offline","event":"device_status_changed","request_id":"lab-trace-401","level":"info","logger":"app.services.device_service","timestamp":"2026-11-30T10:20:50.395978Z"}
 {"device_id":"d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0","event":"offline_alert_created","request_id":"lab-trace-401","level":"info","logger":"app.services.device_service","timestamp":"2026-11-30T10:20:50.396271Z"}
 {"request_id":"lab-trace-401","method":"PATCH","path":"/devices/{device_id}/status","status_code":200,"duration_ms":33.27,"event":"request_completed","level":"info","logger":"app.main","timestamp":"2026-11-30T10:20:50.424962Z"}</pre>
 </section>
 <section id="alerts">
-<h2>4. Persisted alert and repeat-update check</h2>
+<h2>5. Persisted alert and repeat-update check</h2>
 <p>GET /alerts count before transition: <strong>2</strong>. After online-to-offline: <strong>3</strong>. After repeated offline-to-offline: <strong>3</strong>.</p>
 <pre>{"device_id":"d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0","message":"Device d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0 went offline.","timestamp":"2026-11-30T10:20:50.396144Z"}</pre>
-<p><small>Alert count check: <strong>09-alert-persistence-check.png</strong> and <strong>09-alert-persistence-check.txt</strong>. GET /alerts response: <strong>10-alerts-api-response.png</strong>.</small></p>
-<p>Device state after restart: <strong>04-persisted-state-after-restart.png</strong>.</p>
+<p><small>Alert count check: <strong>10-alert-persistence-check.png</strong> and <strong>10-alert-persistence-check.txt</strong>. GET /alerts response: <strong>11-alerts-api-response.png</strong>.</small></p>
+<p>Device state after restart: <strong>05-persisted-state-after-restart.png</strong>.</p>
 </section>
 <section id="redaction">
-<h2>5. Redaction test output</h2>
+<h2>6. Redaction test output</h2>
 <p>Test: test_redaction_masks_sensitive_fields_in_json. Synthetic values only.</p>
-<p><strong>11-redaction-test-output.png</strong> and <strong>11-redaction-test.jsonl</strong>.</p>
+<p><strong>12-redaction-test-output.png</strong> and <strong>12-redaction-test.jsonl</strong>.</p>
 <pre>{"token":"***","API_KEY":"***","device_id":"RTRTEST","event":"redaction_demo","level":"info","logger":"submission.redaction","timestamp":"2026-11-30T10:27:05.039985Z"}
 Focused test: 1 passed</pre>
 </section>
 <section id="pytest">
-<h2>6. Full pytest result</h2>
-<p><strong>12-full-pytest-result.png</strong> and <strong>12-full-pytest-result.txt</strong>.</p>
+<h2>7. Full pytest result</h2>
+<p><strong>13-full-pytest-result.png</strong> and <strong>13-full-pytest-result.txt</strong>.</p>
 <pre>$ .venv/bin/python -m pytest -q
 ................................                                         [100%]
 
@@ -71,20 +76,20 @@ Focused test: 1 passed</pre>
 <p><small>Persistent /devices output was identical before and after the test run.</small></p>
 </section>
 <section id="commit">
-<h2>7. Final Git commit</h2>
-<p><strong>13-final-git-commit.png</strong> and <strong>13-final-git-commit.txt</strong>.</p>
+<h2>8. Final Git commit</h2>
+<p><strong>14-final-git-commit.png</strong> and <strong>14-final-git-commit.txt</strong>.</p>
 <pre>9d85b9f Harden NetPulse request tracing and test isolation
 7 files changed, 458 insertions(+), 31 deletions(-)</pre>
 </section>
 <section id="walkthrough">
 <h2>Additional walkthrough captures</h2>
-<p>Overview of API operations: <strong>01-api-endpoints-overview.png</strong>. Offline status and alert workflow: <strong>03-offline-status-update-and-alerts.png</strong>.</p>
-<p>Test run summary: <strong>05-test-run-26-passed.png</strong>. SQLite persistence commit and database ignore rule: <strong>06-sqlite-persistence-git-commit.png</strong>.</p>
+<p>Overview of API operations: <strong>01-api-endpoints-overview.png</strong>. Offline status and alert workflow: <strong>04-offline-status-update-and-alerts.png</strong>.</p>
+<p>Test run summary: <strong>06-test-run-26-passed.png</strong>. SQLite persistence commit and database ignore rule: <strong>07-sqlite-persistence-git-commit.png</strong>.</p>
 </section>
 <section id="dashboard">
-<h2>8. React device dashboard</h2>
-<p>Desktop inventory with live summary counts and all device rows: <strong>14-react-dashboard-desktop.png</strong>.</p>
-<p>Responsive mobile layout: <strong>15-react-dashboard-mobile.png</strong>. Vite production build output: <strong>16-frontend-build.txt</strong>.</p>
+<h2>9. React device dashboard</h2>
+<p>Desktop inventory with live summary counts and all device rows: <strong>15-react-dashboard-desktop.png</strong>.</p>
+<p>Responsive mobile layout: <strong>16-react-dashboard-mobile.png</strong>. Vite production build output: <strong>17-frontend-build.txt</strong>.</p>
 <p>The dashboard fetches <code>/devices</code> through the Vite proxy. At capture time the API returned 17 devices, 13 online and 4 offline.</p>
 </section>
 </main>
