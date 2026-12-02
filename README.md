@@ -1,4 +1,4 @@
- is showing failed to load page# Device API
+NETPULSE NETWORK PROJECT
 
 A small FastAPI modular monolith with route, service, repository, and event responsibilities. Device records and alerts are stored in SQLite at `netpulse.db` and persist across server restarts.
 
