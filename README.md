@@ -13,6 +13,36 @@ python -m uvicorn app.main:app --reload
 
 API documentation is available at `http://127.0.0.1:8000/docs`.
 
+## Device List Filters and Pagination
+
+`GET /devices` returns all devices when neither `limit` nor `offset` is provided. Optional `status` and `device_type` filters are supported, along with a case-insensitive `search` across device name, type, and IP address. Results are ordered by `device_id` before pagination. `limit` must be between 1 and 100; if `offset` is supplied without a limit, the default page size is 20.
+
+Examples:
+
+```text
+/devices?status=offline
+/devices?device_type=router
+/devices?search=Cisco
+/devices?limit=5&offset=5
+```
+
+## Seed Demo Devices
+
+From the project root, run `python scripts/seed_devices.py`. The script adds the 15 Hands-on 5 sample devices to `netpulse.db`, skips rows whose IP address already exists, and reports inserted/skipped counts. Running it again does not duplicate the demo rows or alter existing devices.
+
+## Run the React Dashboard
+
+Keep the FastAPI server running at `http://127.0.0.1:8000`, then open a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run build
+npm run dev
+```
+
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development proxy forwards `/devices` to the FastAPI service.
+
 ## Request IDs and Logs
 
 Each HTTP response includes `X-Request-ID`. A caller may provide a 1-64 character value containing only letters, numbers, underscores, or hyphens; otherwise NetPulse generates a UUID hex value. `request_id` correlates events from one HTTP request. `device_id` identifies a persisted device and may appear in multiple requests.

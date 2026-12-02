@@ -438,3 +438,85 @@ def test_redaction_masks_sensitive_fields_in_json(
     assert event["API_KEY"] == "***"
     assert event["device_id"] == "RTRTEST"
     assert "DEMO-DO-NOT-USE" not in records[0].getMessage()
+
+
+def test_list_devices_supports_status_type_and_case_insensitive_search(
+    client: TestClient,
+) -> None:
+    devices = [
+        {
+            "name": "Cisco Core Router",
+            "device_type": "router",
+            "ip_address": "192.168.10.1",
+            "status": "online",
+        },
+        {
+            "name": "Cisco Edge Switch",
+            "device_type": "switch",
+            "ip_address": "192.168.10.2",
+            "status": "offline",
+        },
+        {
+            "name": "Branch Router",
+            "device_type": "router",
+            "ip_address": "192.168.10.3",
+            "status": "offline",
+        },
+    ]
+    created = [client.post("/devices", json=device).json() for device in devices]
+
+    offline = client.get("/devices?status=offline")
+    routers = client.get("/devices?device_type=router")
+    cisco = client.get("/devices?search=cIsCo")
+
+    assert offline.status_code == routers.status_code == cisco.status_code == 200
+    assert {device["name"] for device in offline.json()} == {
+        "Cisco Edge Switch",
+        "Branch Router",
+    }
+    assert {device["name"] for device in routers.json()} == {
+        "Cisco Core Router",
+        "Branch Router",
+    }
+    assert {device["name"] for device in cisco.json()} == {
+        "Cisco Core Router",
+        "Cisco Edge Switch",
+    }
+    assert [device["device_id"] for device in client.get("/devices").json()] == sorted(
+        device["device_id"] for device in created
+    )
+
+
+def test_list_devices_paginates_after_sorting_and_defaults_offset_page_size(
+    client: TestClient,
+) -> None:
+    created = []
+    for index in range(22):
+        response = client.post(
+            "/devices",
+            json={
+                "name": f"Page Device {index}",
+                "device_type": "router",
+                "ip_address": f"192.168.20.{index + 1}",
+            },
+        )
+        assert response.status_code == 201
+        created.append(response.json())
+
+    expected_ids = sorted(device["device_id"] for device in created)
+    all_devices = client.get("/devices")
+    offset_only = client.get("/devices?offset=1")
+    paged = client.get("/devices?limit=5&offset=5")
+
+    assert all_devices.status_code == offset_only.status_code == paged.status_code == 200
+    assert [device["device_id"] for device in all_devices.json()] == expected_ids
+    assert [device["device_id"] for device in offset_only.json()] == expected_ids[1:21]
+    assert [device["device_id"] for device in paged.json()] == expected_ids[5:10]
+
+
+@pytest.mark.parametrize("query", ["limit=0", "limit=101", "offset=-1"])
+def test_list_devices_rejects_invalid_pagination(query: str, client: TestClient) -> None:
+    response = client.get(f"/devices?{query}", headers={"X-Request-ID": "list-check"})
+
+    assert response.status_code == 422
+    assert response.headers["X-Request-ID"] == "list-check"

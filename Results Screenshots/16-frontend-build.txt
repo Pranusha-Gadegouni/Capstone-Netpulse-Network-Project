@@ -1,0 +1,15 @@
+Command: npm run build
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.1 building client environment for production...
+✓ 2201 modules transformed.
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:  0.32 kB
+dist/assets/index-Dm4V-FQO.css   10.44 kB │ gzip:  3.19 kB
+dist/assets/index-ysUcZpA9.js   233.97 kB │ gzip: 73.23 kB
+
+✓ built in 289ms
+
+ESLint: npm run lint passed.

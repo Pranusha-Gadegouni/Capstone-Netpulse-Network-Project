@@ -1,13 +1,15 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 import structlog
 
 from app.dependencies import get_device_service
 from app.models import (
     DeviceCreate,
     DeviceResponse,
+    DeviceStatus,
     DeviceSummaryResponse,
+    DeviceType,
     StatusUpdate,
 )
 from app.services.device_service import DeviceService
@@ -15,6 +17,8 @@ from app.services.probe import simulate_device_probe
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 logger = structlog.get_logger(__name__)
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 100
 
 
 @router.post(
@@ -33,9 +37,23 @@ def create_device(
 
 @router.get("", response_model=list[DeviceResponse])
 def list_devices(
+    status: DeviceStatus | None = None,
+    device_type: DeviceType | None = None,
+    search: str | None = None,
+    limit: int | None = Query(default=None, ge=1, le=MAX_PAGE_SIZE),
+    offset: int | None = Query(default=None, ge=0),
     service: DeviceService = Depends(get_device_service, scope="function"),
 ) -> list[DeviceResponse]:
-    return service.list()
+    page_limit = limit
+    if offset is not None and page_limit is None:
+        page_limit = DEFAULT_PAGE_SIZE
+    return service.list(
+        status=status,
+        device_type=device_type,
+        search=search,
+        limit=page_limit,
+        offset=offset or 0,
+    )
 
 
 @router.get("/summary", response_model=DeviceSummaryResponse)
