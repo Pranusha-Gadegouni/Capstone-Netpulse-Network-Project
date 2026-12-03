@@ -63,9 +63,13 @@ The ordered evidence set is in `Results Screenshots/`; its companion HTML index 
 | 12 | `12-redaction-test-output.png` and `12-redaction-test.jsonl` | Sensitive-field masking in structured logs. |
 | 13 | `13-full-pytest-result.png` and `13-full-pytest-result.txt` | Earlier full test result: 32 passed, 1 warning. |
 | 14 | `14-final-git-commit.png` and `14-final-git-commit.txt` | The request-tracing implementation commit. |
-| 15 | `15-react-dashboard-desktop.png` | Current desktop dashboard with API-backed counts and inventory rows. |
-| 16 | `16-react-dashboard-mobile.png` | Responsive mobile dashboard and scrollable inventory table. |
-| 17 | `17-frontend-build.txt` | Successful Vite production build and lint output. |
+| 15 | `15-react-dashboard-desktop.png` | Historical Hands-on 5 desktop dashboard (17 devices, 13 online, 4 offline). |
+| 16 | `16-react-dashboard-mobile.png` | Historical Hands-on 5 responsive dashboard and scrollable inventory table. |
+| 17 | `17-frontend-build.txt` | Earlier Vite production build and lint output. |
+| 18 | `18-react-device-registration-desktop.png` | Hands-on 6 desktop dashboard with the registered Chennai router and 18/14/4 totals. |
+| 19 | `19-add-device-form.png` | Add Device form populated with the lab example values, before submission. |
+| 20 | `20-search-and-filters.png` | Backend-filtered Chennai router result with online status selected. |
+| 21 | `21-react-dashboard-mobile.png` | Hands-on 6 responsive mobile dashboard with registration and filters. |
 
 The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8000/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 

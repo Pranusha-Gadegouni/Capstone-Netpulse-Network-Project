@@ -24,7 +24,7 @@ small { color: #51616d; }
 <main>
 <header id="overview">
 <h1>NetPulse Submission Evidence</h1>
-<p>Evidence captured 2026-11-30 to 2026-12-02. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
+<p>Evidence captured 2026-11-30 to 2026-12-03. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
 </header>
 <section id="endpoints">
 <h2>1. Existing API endpoints</h2>
@@ -87,10 +87,20 @@ Focused test: 1 passed</pre>
 <p>Test run summary: <strong>06-test-run-26-passed.png</strong>. SQLite persistence commit and database ignore rule: <strong>07-sqlite-persistence-git-commit.png</strong>.</p>
 </section>
 <section id="dashboard">
-<h2>9. React device dashboard</h2>
-<p>Desktop inventory with live summary counts and all device rows: <strong>15-react-dashboard-desktop.png</strong>.</p>
-<p>Responsive mobile layout: <strong>16-react-dashboard-mobile.png</strong>. Vite production build output: <strong>17-frontend-build.txt</strong>.</p>
-<p>The dashboard fetches <code>/devices</code> through the Vite proxy. At capture time the API returned 17 devices, 13 online and 4 offline.</p>
+<h2>9. React device dashboard (Hands-on 5)</h2>
+<p>Historical desktop inventory: <strong>15-react-dashboard-desktop.png</strong>. Historical responsive layout: <strong>16-react-dashboard-mobile.png</strong>.</p>
+<p>Earlier Vite production build output: <strong>17-frontend-build.txt</strong>. These captures predate Hands-on 6 and show 17 devices, 13 online, and 4 offline.</p>
+</section>
+<section id="hands-on-6">
+<h2>10. Hands-on 6 registration and filtering</h2>
+<p><a href="18-react-device-registration-desktop.png"><strong>18-react-device-registration-desktop.png</strong></a> shows the full inventory after registration: 18 devices, 14 online, and 4 offline.</p>
+<p><a href="19-add-device-form.png"><strong>19-add-device-form.png</strong></a> shows the Add Device form filled with the lab example, before submission.</p>
+<p><a href="20-search-and-filters.png"><strong>20-search-and-filters.png</strong></a> shows the single Chennai router result with search, online status, and Router filters combined.</p>
+<p><a href="21-react-dashboard-mobile.png"><strong>21-react-dashboard-mobile.png</strong></a> shows the responsive Hands-on 6 dashboard.</p>
+<pre>Backend tests: 38 passed, 1 existing Starlette/httpx deprecation warning.
+Frontend: npm run build passed; npm run lint passed.
+Registration: POST /devices returned 201; the generated-ID device persisted and appeared in GET /devices.
+Filtering: GET /devices?search=Chennai&amp;status=online&amp;device_type=router returned the matching router; Clear Filters restored the full inventory and summary counts.</pre>
 </section>
 </main>
 </body>
