@@ -31,6 +31,8 @@ Device validation, SQLAlchemy parameterization, React's default text escaping, g
 
 The signing secret and demo passwords belong in the ignored local `.env`, not in source control. React keeps the token in memory and clears dashboard state on logout or refresh. The local demo does not provide HTTPS, MFA, refresh tokens, token revocation, password reset, or production rate limiting. Production also requires managed secrets and hardened logging.
 
-The screenshots for this lab use a separate SQLite copy and test-only accounts, not the live database. Mobile screenshots and manual verification against locally configured demo accounts remain pending when browser or credential setup is unavailable.
+The screenshots for this lab use a separate SQLite copy and test-only accounts, not the live database. Mobile screenshots of the authenticated dashboard remain pending.
 
-Final validation on 2026-12-04: 51 backend tests passed with the existing Starlette/httpx warning; the frontend build and lint passed. The live database retained 18 devices and 4 alerts; no demo users were seeded because local demo passwords were not configured. Detailed results are in [41-auth-validation.txt](Results%20Screenshots/Capstone%209/41-auth-validation.txt).
+Final validation on 2026-12-04: 51 backend tests passed with the existing Starlette/httpx warning; the frontend build and lint passed. The live database retained 18 devices and 4 alerts; no demo users were seeded there because local demo passwords were not configured. Detailed results are in [60-auth-validation.txt](Results%20Screenshots/Capstone%209/60-auth-validation.txt).
+
+An isolated copy of the live database was then verified with locally generated demo passwords: the user seed inserted 2 users and then skipped both; both logins returned 200; missing or invalid tokens returned 401; viewer writes returned 403; admin registration (201) and status update (200) succeeded. See [61-ho9-seed-users-and-roles.txt](Results%20Screenshots/Capstone%209/61-ho9-seed-users-and-roles.txt) and [62-ho9-api-401-403-checks.txt](Results%20Screenshots/Capstone%209/62-ho9-api-401-403-checks.txt).

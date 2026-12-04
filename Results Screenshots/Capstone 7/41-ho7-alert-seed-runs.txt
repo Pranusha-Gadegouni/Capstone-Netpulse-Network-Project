@@ -1,0 +1,7 @@
+$ python -m scripts.seed_demo_alerts --backup-dir local-backups   # first run
+Inserted 4 demo alerts; skipped 0 existing; total alerts now 4.
+Database backup: local-backups/netpulse-before-hands-on-7-alerts-20261204-142151-463873.db
+
+$ python -m scripts.seed_demo_alerts --backup-dir local-backups   # second run
+Inserted 0 demo alerts; skipped 4 existing; total alerts now 4.
+Database backup: local-backups/netpulse-before-hands-on-7-alerts-20261204-142151-861737.db

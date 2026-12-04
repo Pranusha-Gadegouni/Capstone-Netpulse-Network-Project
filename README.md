@@ -113,16 +113,21 @@ The ordered evidence set is grouped in `Results Screenshots/Capstone 1/` through
 | 20 | `20-react-dashboard-desktop.png` | Historical Hands-on 5 desktop dashboard (17 devices, 13 online, 4 offline). |
 | 21 | `21-react-dashboard-mobile.png` | Historical Hands-on 5 responsive dashboard and scrollable inventory table. |
 | 22 | `22-frontend-build.txt` | Earlier Vite production build and lint output. |
-| 23 | `23-react-device-registration-desktop.png` | Hands-on 6 desktop dashboard with the registered Chennai router and 18/14/4 totals. |
-| 24 | `24-add-device-form.png` | Add Device form populated with the lab example values, before submission. |
-| 25 | `25-search-and-filters.png` | Backend-filtered Chennai router result with online status selected. |
-| 26 | `26-react-dashboard-mobile.png` | Hands-on 6 responsive mobile dashboard with registration and filters. |
-| 27 | `27-hands-on-7-dashboard-desktop.png` | Live analytics dashboard showing device distribution, repeated alerts, latest alerts, and inventory. |
-| 28 | `28-hands-on-7-dashboard-mobile.png` | Live responsive Hands-on 7 analytics dashboard on a narrow viewport. |
-| 29 | `29-hands-on-7-validation.txt` | Live endpoint totals, idempotent demo seed results, SQLite query plans, backup path, and final validations. |
-| 30-36 | Capstone 8: `30-django-empty-dashboard.png` … `36-django-test-results.png` | Hands-on 8 Django dashboard, inventory, filters, validation, mobile view, and tests. |
-| 37-39 | `37-auth-login.png`, `38-auth-admin.png`, `39-auth-viewer.png` | Login and role-specific dashboards using an isolated inventory copy and test accounts. |
-| 40-41 | `40-auth-401.png`, `41-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results, including pending checks. |
+| 23-25 | `23-ho5-pytest-result.*`, `24-ho5-seed-runs.*`, `25-ho5-swagger-devices-offline-filter.png` | Hands-on 5 commit in isolation: 38 tests passed; seed inserted 15 then 0; `GET /devices?status=offline` returned 4 offline devices. |
+| 26 | `26-react-device-registration-desktop.png` | Hands-on 6 desktop dashboard with the registered Chennai router and 18/14/4 totals. |
+| 27 | `27-add-device-form.png` | Add Device form populated with the lab example values, before submission. |
+| 28 | `28-search-and-filters.png` | Backend-filtered Chennai router result with online status selected. |
+| 29 | `29-react-dashboard-mobile.png` | Hands-on 6 responsive mobile dashboard with registration and filters. |
+| 30-36 | `30-ho6-pytest-result.*`, `31-ho6-frontend-build.*`, `32-ho6-swagger-registration-201.png`, `33`–`36` search/status/type/Clear Filters | Hands-on 6 commit in isolation: 38 tests, build and lint passed; Swagger registration 201; each filter and Clear Filters (17/13/4 totals). |
+| 37 | `37-hands-on-7-dashboard-desktop.png` | Live analytics dashboard showing device distribution, repeated alerts, latest alerts, and inventory. |
+| 38 | `38-hands-on-7-dashboard-mobile.png` | Live responsive Hands-on 7 analytics dashboard on a narrow viewport. |
+| 39 | `39-hands-on-7-validation.txt` | Live endpoint totals, idempotent demo seed results, SQLite query plans, backup path, and final validations. |
+| 40-43 | `40-ho7-pytest-result.*`, `41-ho7-alert-seed-runs.*`, `42-ho7-frontend-build.*`, `43-ho7-swagger-analytics-devices.png` | Hands-on 7 commit in isolation: 44 tests passed; alert seed inserted 4 then 0 with backups; build and lint passed; Swagger `GET /analytics/devices`. |
+| 44-50 | Capstone 8: `44-django-empty-dashboard.png` … `50-django-test-results.png` | Hands-on 8 Django dashboard, inventory, filters, validation, mobile view, and tests. |
+| 51-55 | `51-django-admin-index.png` … `55-django-dashboard-after-add.png` | Django Admin with Devices Add/Change, search and filters; Add Device round trip (temporary copy, throwaway superuser). |
+| 56-58 | `56-auth-login.png`, `57-auth-admin.png`, `58-auth-viewer.png` | Login and role-specific dashboards using an isolated inventory copy and test accounts. |
+| 59-60 | `59-auth-401.png`, `60-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results. |
+| 61-63 | `61-ho9-seed-users-and-roles.*`, `62-ho9-api-401-403-checks.*`, `63-ho9-pytest-and-build.*` | User seed 2 then 0 with roles (no hashes); both logins 200, 401/403 checks, admin writes; 51 tests, build and lint passed. |
 
 The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8001/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 

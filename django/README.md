@@ -116,12 +116,17 @@ view queries the model, passes values to templates, and Django renders HTML.
 
 ## Evidence checklist
 
-- [Empty dashboard](../Results%20Screenshots/Capstone%208/30-django-empty-dashboard.png) before seeding.
-- [Seeded dashboard](../Results%20Screenshots/Capstone%208/31-django-dashboard-seeded.png) showing 15/11/4/5.
-- [Inventory](../Results%20Screenshots/Capstone%208/32-django-inventory.png) and
-  [combined search/type/status filter](../Results%20Screenshots/Capstone%208/33-django-search-and-filters.png).
-- [Seed, ORM, and test results](../Results%20Screenshots/Capstone%208/34-django-validation.txt).
-- [Responsive dashboard](../Results%20Screenshots/Capstone%208/35-django-dashboard-mobile.png) and
-  [passing automated test output](../Results%20Screenshots/Capstone%208/36-django-test-results.png).
-- Sign in with your own superuser and capture Admin Devices with Add/Change,
-  search and filters. The project does not create or store a demo superuser.
+- [Empty dashboard](../Results%20Screenshots/Capstone%208/44-django-empty-dashboard.png) before seeding.
+- [Seeded dashboard](../Results%20Screenshots/Capstone%208/45-django-dashboard-seeded.png) showing 15/11/4/5.
+- [Inventory](../Results%20Screenshots/Capstone%208/46-django-inventory.png) and
+  [combined search/type/status filter](../Results%20Screenshots/Capstone%208/47-django-search-and-filters.png).
+- [Seed, ORM, and test results](../Results%20Screenshots/Capstone%208/48-django-validation.txt).
+- [Responsive dashboard](../Results%20Screenshots/Capstone%208/49-django-dashboard-mobile.png) and
+  [passing automated test output](../Results%20Screenshots/Capstone%208/50-django-test-results.png).
+- [Admin index](../Results%20Screenshots/Capstone%208/51-django-admin-index.png),
+  [Admin Devices with search, filters and Add](../Results%20Screenshots/Capstone%208/52-django-admin-device-list.png),
+  [Add Device form](../Results%20Screenshots/Capstone%208/53-django-admin-add-device-form.png),
+  [device added](../Results%20Screenshots/Capstone%208/54-django-admin-device-added.png) and
+  [dashboard after the add](../Results%20Screenshots/Capstone%208/55-django-dashboard-after-add.png).
+  These were captured in a temporary copy with a throwaway superuser; the project
+  does not create or store a demo superuser.

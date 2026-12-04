@@ -99,13 +99,15 @@ Focused test: 1 passed</pre>
 <h2>9. React device dashboard (Hands-on 5)</h2>
 <p>Historical desktop inventory: <strong>20-react-dashboard-desktop.png</strong>. Historical responsive layout: <strong>21-react-dashboard-mobile.png</strong>.</p>
 <p>Earlier Vite production build output: <strong>22-frontend-build.txt</strong>. These captures predate Hands-on 6 and show 17 devices, 13 online, and 4 offline.</p>
+<p>Hands-on 5 commit run in isolation: <a href="Capstone%205/23-ho5-pytest-result.png"><strong>23-ho5-pytest-result</strong></a> (38 passed), <a href="Capstone%205/24-ho5-seed-runs.png"><strong>24-ho5-seed-runs</strong></a> (first run inserted 15, second inserted 0; original device kept), <a href="Capstone%205/25-ho5-swagger-devices-offline-filter.png"><strong>25-ho5-swagger-devices-offline-filter.png</strong></a> (Swagger <code>GET /devices?status=offline</code>, 4 offline devices).</p>
 </section>
 <section id="hands-on-6">
 <h2>10. Hands-on 6 registration and filtering</h2>
-<p><a href="Capstone%206/23-react-device-registration-desktop.png"><strong>23-react-device-registration-desktop.png</strong></a> shows the full inventory after registration: 18 devices, 14 online, and 4 offline.</p>
-<p><a href="Capstone%206/24-add-device-form.png"><strong>24-add-device-form.png</strong></a> shows the Add Device form filled with the lab example, before submission.</p>
-<p><a href="Capstone%206/25-search-and-filters.png"><strong>25-search-and-filters.png</strong></a> shows the single Chennai router result with search, online status, and Router filters combined.</p>
-<p><a href="Capstone%206/26-react-dashboard-mobile.png"><strong>26-react-dashboard-mobile.png</strong></a> shows the responsive Hands-on 6 dashboard.</p>
+<p><a href="Capstone%206/26-react-device-registration-desktop.png"><strong>26-react-device-registration-desktop.png</strong></a> shows the full inventory after registration: 18 devices, 14 online, and 4 offline.</p>
+<p><a href="Capstone%206/27-add-device-form.png"><strong>27-add-device-form.png</strong></a> shows the Add Device form filled with the lab example, before submission.</p>
+<p><a href="Capstone%206/28-search-and-filters.png"><strong>28-search-and-filters.png</strong></a> shows the single Chennai router result with search, online status, and Router filters combined.</p>
+<p><a href="Capstone%206/29-react-dashboard-mobile.png"><strong>29-react-dashboard-mobile.png</strong></a> shows the responsive Hands-on 6 dashboard.</p>
+<p>Hands-on 6 commit run in isolation: <a href="Capstone%206/30-ho6-pytest-result.png">pytest (38 passed)</a>, <a href="Capstone%206/31-ho6-frontend-build.png">npm run build and lint</a>, <a href="Capstone%206/32-ho6-swagger-registration-201.png">Swagger POST /devices 201</a>, <a href="Capstone%206/33-ho6-search-chennai.png">search Chennai</a>, <a href="Capstone%206/34-ho6-status-offline.png">status Offline</a>, <a href="Capstone%206/35-ho6-type-router.png">type Router</a>, <a href="Capstone%206/36-ho6-clear-filters.png">Clear Filters</a>. Summary cards stayed at 17/13/4 while filtering.</p>
 <pre>Backend tests: 38 passed, 1 existing Starlette/httpx deprecation warning.
 Frontend: npm run build passed; npm run lint passed.
 Registration: POST /devices returned 201; the generated-ID device persisted and appeared in GET /devices.
@@ -113,10 +115,11 @@ Filtering: GET /devices?search=Chennai&amp;status=online&amp;device_type=router 
 </section>
 <section id="hands-on-7">
 <h2>11. Hands-on 7 analytics and dashboard</h2>
-<p><a href="Capstone%207/27-hands-on-7-dashboard-desktop.png"><strong>27-hands-on-7-dashboard-desktop.png</strong></a> shows the live totals, grouped stacked bars, repeated-alert device, latest alerts, and inventory. <a href="Capstone%207/28-hands-on-7-dashboard-mobile.png"><strong>28-hands-on-7-dashboard-mobile.png</strong></a> captures the responsive view.</p>
+<p><a href="Capstone%207/37-hands-on-7-dashboard-desktop.png"><strong>37-hands-on-7-dashboard-desktop.png</strong></a> shows the live totals, grouped stacked bars, repeated-alert device, latest alerts, and inventory. <a href="Capstone%207/38-hands-on-7-dashboard-mobile.png"><strong>38-hands-on-7-dashboard-mobile.png</strong></a> captures the responsive view.</p>
 <p>The live Swagger operation <code>GET /analytics/devices</code> returned HTTP 200: 18 devices (14 online, 4 offline), 4 alerts, and 1 repeated-alert device (Branch-Router-02). Latest alert IDs were 4, 3, 2, 1 in timestamp order.</p>
 <p>The repeatable seed created alert IDs 1–4, then a second run skipped all 4 without adding records. The SQLite backup is stored locally at <code>local-backups/netpulse-before-hands-on-7-alerts-20261204-035647-652067.db</code>; local database and backups are excluded from Git.</p>
-<p>See <a href="Capstone%207/29-hands-on-7-validation.txt"><strong>29-hands-on-7-validation.txt</strong></a> for the actual query plans, backup details, and validation commands.</p>
+<p>See <a href="Capstone%207/39-hands-on-7-validation.txt"><strong>39-hands-on-7-validation.txt</strong></a> for the actual query plans, backup details, and validation commands.</p>
+<p>Hands-on 7 commit run in isolation: <a href="Capstone%207/40-ho7-pytest-result.png">pytest (44 passed)</a>, <a href="Capstone%207/41-ho7-alert-seed-runs.png">alert seed run twice (4 then 0, with backups)</a>, <a href="Capstone%207/42-ho7-frontend-build.png">npm run build and lint</a>, <a href="Capstone%207/43-ho7-swagger-analytics-devices.png">Swagger GET /analytics/devices</a>.</p>
 <pre>Backend: 44 passed, 1 existing Starlette/httpx deprecation warning.
 Frontend: npm run build and npm run lint passed.
 SQLite: ix_alerts_device_id used by both alert joins; ix_alerts_timestamp_id used for latest-alert ordering.</pre>
@@ -125,27 +128,33 @@ SQLite: ix_alerts_device_id used by both alert joins; ix_alerts_timestamp_id use
 <h2>12. Hands-on 8 independent Django workspace</h2>
 <p>Hands-on 8 screenshots and validation are stored alongside the earlier results in this folder:</p>
 <ul>
-<li><a href="Capstone%208/30-django-empty-dashboard.png">Empty dashboard before seeding</a></li>
-<li><a href="Capstone%208/31-django-dashboard-seeded.png">Seeded dashboard: 15 devices, 11 online, 4 offline, 5 locations</a></li>
-<li><a href="Capstone%208/32-django-inventory.png">Django device inventory</a></li>
-<li><a href="Capstone%208/33-django-search-and-filters.png">Search and filter results</a></li>
-<li><a href="Capstone%208/34-django-validation.txt">Seed, ORM and validation results</a></li>
-<li><a href="Capstone%208/35-django-dashboard-mobile.png">Mobile dashboard</a></li>
-<li><a href="Capstone%208/36-django-test-results.png">Passing Django tests</a></li>
+<li><a href="Capstone%208/44-django-empty-dashboard.png">Empty dashboard before seeding</a></li>
+<li><a href="Capstone%208/45-django-dashboard-seeded.png">Seeded dashboard: 15 devices, 11 online, 4 offline, 5 locations</a></li>
+<li><a href="Capstone%208/46-django-inventory.png">Django device inventory</a></li>
+<li><a href="Capstone%208/47-django-search-and-filters.png">Search and filter results</a></li>
+<li><a href="Capstone%208/48-django-validation.txt">Seed, ORM and validation results</a></li>
+<li><a href="Capstone%208/49-django-dashboard-mobile.png">Mobile dashboard</a></li>
+<li><a href="Capstone%208/50-django-test-results.png">Passing Django tests</a></li>
+<li><a href="Capstone%208/51-django-admin-index.png">Django Admin index with Devices Add/Change</a></li>
+<li><a href="Capstone%208/52-django-admin-device-list.png">Admin Devices list with search and type/status filters</a></li>
+<li><a href="Capstone%208/53-django-admin-add-device-form.png">Add Device form opened from the dashboard link</a></li>
+<li><a href="Capstone%208/54-django-admin-device-added.png">Device added successfully</a></li>
+<li><a href="Capstone%208/55-django-dashboard-after-add.png">Dashboard after the add: 16 / 12 / 4 / 6</a></li>
 </ul>
-<p>The live Admin screenshot remains to be captured after signing in; instructions are in the <a href="../django/README.md">Django project README</a>.</p>
+<p><small>Admin captures 51–55 used a temporary copy of the Django workspace and a throwaway superuser; no credentials are stored in the repository.</small></p>
 </section>
 <section id="hands-on-9">
 <h2>13. Hands-on 9 authentication and permissions</h2>
 <p>Login and dashboard captures use an isolated copy of the inventory with test-only accounts. Select an image to open it at full size.</p>
 <div class="evidence-images">
-<a href="Capstone%209/37-auth-login.png"><img src="Capstone%209/37-auth-login.png" alt="NetPulse sign-in screen">Login screen</a>
-<a href="Capstone%209/38-auth-admin.png"><img src="Capstone%209/38-auth-admin.png" alt="Admin dashboard with Add Device control">Admin dashboard</a>
-<a href="Capstone%209/39-auth-viewer.png"><img src="Capstone%209/39-auth-viewer.png" alt="Viewer dashboard without write controls">Viewer dashboard</a>
-<a href="Capstone%209/40-auth-401.png"><img src="Capstone%209/40-auth-401.png" alt="Anonymous API request rejected with an invalid credentials or token message">Anonymous request response</a>
+<a href="Capstone%209/56-auth-login.png"><img src="Capstone%209/56-auth-login.png" alt="NetPulse sign-in screen">Login screen</a>
+<a href="Capstone%209/57-auth-admin.png"><img src="Capstone%209/57-auth-admin.png" alt="Admin dashboard with Add Device control">Admin dashboard</a>
+<a href="Capstone%209/58-auth-viewer.png"><img src="Capstone%209/58-auth-viewer.png" alt="Viewer dashboard without write controls">Viewer dashboard</a>
+<a href="Capstone%209/59-auth-401.png"><img src="Capstone%209/59-auth-401.png" alt="Anonymous API request rejected with an invalid credentials or token message">Anonymous request response</a>
 </div>
-<p><a href="Capstone%209/41-auth-validation.txt">Hands-on 9 validation results</a>: 51 backend tests passed; frontend build and lint passed. The isolated checks verified HTTP 401 for a missing token and HTTP 403 for a viewer write.</p>
-<p><small>Live demo accounts and mobile visual verification remain pending. The live database contains 18 devices, 4 alerts, and no seeded users.</small></p>
+<p><a href="Capstone%209/60-auth-validation.txt">Hands-on 9 validation results</a>: 51 backend tests passed; frontend build and lint passed. The isolated checks verified HTTP 401 for a missing token and HTTP 403 for a viewer write.</p>
+<p>Isolated copy of the live database (18 devices, 4 alerts) with locally generated demo passwords: <a href="Capstone%209/61-ho9-seed-users-and-roles.png">user seed run twice (2 then 0) and roles without hashes</a>, <a href="Capstone%209/62-ho9-api-401-403-checks.png">both logins 200, 401 for missing/invalid token, 403 for viewer writes, admin 201/200</a>, <a href="Capstone%209/63-ho9-pytest-and-build.png">pytest 51 passed, git diff --check, build and lint</a>.</p>
+<p><small>Mobile screenshots of the authenticated dashboard remain pending. The live database still has no seeded users; set DEMO_ADMIN_PASSWORD and DEMO_VIEWER_PASSWORD in your local .env and run <code>python -m scripts.seed_users</code> to create them.</small></p>
 </section>
 </main>
 </body>

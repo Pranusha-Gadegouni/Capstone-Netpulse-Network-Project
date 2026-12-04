@@ -1,0 +1,11 @@
+# Isolated copy of the live NetPulse database (passwords set locally in ignored .env)
+$ python -m scripts.seed_users   # first run
+Inserted 2 demo users; skipped 0 existing users.
+
+$ python -m scripts.seed_users   # second run
+Inserted 0 demo users; skipped 2 existing users.
+
+$ sqlite3 netpulse.db "SELECT username, role, is_active FROM users"   # no hashes
+admin | admin | 1
+viewer | viewer | 1
+devices: 18 | alerts: 4 | users: 2

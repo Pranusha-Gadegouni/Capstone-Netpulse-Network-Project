@@ -1,6 +1,6 @@
 NetPulse Hands-on 8 — local verification, 2026-12-04
 
-Independent workspace: Django/
+Independent workspace: django/
 Python 3.12.3, Django 5.2.20, separate db.sqlite3.
 
 Before seeding: dashboard 0 total / 0 online / 0 offline / 0 locations.
@@ -30,6 +30,6 @@ Automated validation:
   Admin search and filters, dashboard totals, inventory filters and empty
   states, and seed idempotency and preservation of existing learner records.
 
-Live Admin screenshot: not captured; create a superuser interactively and sign
-in to /admin/ to capture this evidence. No credentials were created by the
+Live Admin screenshot: captured later in a temporary copy with a throwaway
+superuser (files 51-55). No credentials were created by the
 implementation or stored in this repository.

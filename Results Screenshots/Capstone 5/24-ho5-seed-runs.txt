@@ -1,0 +1,22 @@
+Existing database: 1 original device (Branch Router, 192.168.10.1)
+
+$ python scripts/seed_devices.py   # first run
+2026-12-04 14:18:22 [info     ] device_registered              device_id=3cacc56f-8070-4be1-88e0-9952b3ed7c27
+2026-12-04 14:18:22 [info     ] device_registered              device_id=62605f01-e48d-4e61-a001-d5a466d99bc7
+2026-12-04 14:18:22 [info     ] device_registered              device_id=a114731b-42f7-4829-a59d-9cd4f0043978
+2026-12-04 14:18:22 [info     ] device_registered              device_id=982a3f37-65a0-487c-bf2f-0d304a624de8
+2026-12-04 14:18:22 [info     ] device_registered              device_id=f2c0023f-4795-4923-ae18-5a971347c986
+2026-12-04 14:18:22 [info     ] device_registered              device_id=6292ab6b-41ea-4b7c-9eb2-89725a9ba6ae
+2026-12-04 14:18:22 [info     ] device_registered              device_id=522c891a-96b4-463a-aebd-10b1ab92ab6c
+2026-12-04 14:18:22 [info     ] device_registered              device_id=89fa0587-7bfa-4295-9b5b-0e3bbc884cc1
+2026-12-04 14:18:22 [info     ] device_registered              device_id=9a14a8b9-6615-4aa1-8018-4d4efa580a9b
+2026-12-04 14:18:22 [info     ] device_registered              device_id=84da97da-7186-428a-a84a-b015dd883a1f
+2026-12-04 14:18:22 [info     ] device_registered              device_id=b3a5d715-9d66-4260-8f0d-3481bcc3bfd2
+2026-12-04 14:18:22 [info     ] device_registered              device_id=b3091792-8f01-4808-bdb6-c76c95478bf9
+2026-12-04 14:18:22 [info     ] device_registered              device_id=c1038ea3-9d12-472f-819c-914efce2f4aa
+2026-12-04 14:18:22 [info     ] device_registered              device_id=dc7574c8-b1b6-49b6-8efc-3c64f2f244da
+2026-12-04 14:18:22 [info     ] device_registered              device_id=08c6e3f5-152c-46a0-a2e7-39396d604225
+Inserted 15 demo devices; skipped 0 existing devices.
+
+$ python scripts/seed_devices.py   # second run
+Inserted 0 demo devices; skipped 15 existing devices.

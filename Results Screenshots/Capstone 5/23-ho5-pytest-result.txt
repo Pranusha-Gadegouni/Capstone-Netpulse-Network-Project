@@ -1,0 +1,3 @@
+$ python -m pytest -q   # Hands-on 5 commit b9263a9
+......................................                                   [100%]
+38 passed, 1 warning in 2.82s

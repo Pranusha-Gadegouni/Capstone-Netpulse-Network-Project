@@ -1,0 +1,22 @@
+$ npm run build   # Hands-on 6 commit c0e1fe9
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2201 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:  0.32 kB
+dist/assets/index-DRIAdXAg.css   14.47 kB │ gzip:  4.12 kB
+dist/assets/index-CDMJZWDg.js   239.42 kB │ gzip: 74.67 kB
+
+✓ built in 236ms
+
+$ npm run lint
+
+> frontend@0.0.0 lint
+> eslint .
+
+lint passed

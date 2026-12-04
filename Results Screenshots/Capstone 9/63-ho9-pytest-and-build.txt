@@ -1,0 +1,22 @@
+$ python -m pytest -q   # final Hands-on 9 code
+...................................................                      [100%]
+51 passed, 1 warning in 10.20s
+
+$ git diff --check
+git diff --check passed
+
+$ cd frontend && npm run build
+> frontend@0.0.0 build
+> tsc -b && vite build
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2204 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:  0.32 kB
+dist/assets/index-DdRKxn9z.css   20.81 kB │ gzip:  5.36 kB
+dist/assets/index-1vBr79DH.js   251.09 kB │ gzip: 77.31 kB
+✓ built in 251ms
+
+$ npm run lint
+lint passed

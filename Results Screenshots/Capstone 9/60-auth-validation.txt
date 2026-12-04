@@ -19,10 +19,11 @@ The probe is simulated and read-only.
 Browser checks used a separate copy of the inventory with test-only accounts:
 admin login showed Add Device and 18 status controls; viewer login showed neither;
 logout and refresh returned to login. Browser requests confirmed 401 for a
-missing token and 403 for a viewer write. Screenshots 32-34 show these isolated
-sessions; screenshot 35 shows the live anonymous error response. The integrated
+missing token and 403 for a viewer write. Screenshots 56-58 show these isolated
+sessions; screenshot 59 shows the live anonymous error response. The integrated
 browser produced invalid resized mobile captures, so mobile visual verification
-and real-account login remain pending.
+remains pending. Demo-account seeding and live-API login/401/403 checks were
+later run against an isolated database copy: see files 61-63.
 
 Git ignore checks passed for .env, netpulse.db and local-backups. No password,
 password hash, or token is included in this evidence. Production deployment
