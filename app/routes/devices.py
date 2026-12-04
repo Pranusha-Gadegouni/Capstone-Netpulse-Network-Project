@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 import structlog
 
 from app.dependencies import get_device_service
+from app.auth import require_admin
 from app.models import (
     DeviceCreate,
     DeviceResponse,
@@ -26,6 +27,7 @@ MAX_PAGE_SIZE = 100
     response_model=DeviceResponse,
     status_code=status.HTTP_201_CREATED,
     responses={409: {"description": "A device with this ID already exists."}},
+    dependencies=[Depends(require_admin)],
 )
 def create_device(
     payload: DeviceCreate,
@@ -88,6 +90,7 @@ def get_device(
     "/{device_id}/status",
     response_model=DeviceResponse,
     responses={404: {"description": "Device not found."}},
+    dependencies=[Depends(require_admin)],
 )
 def update_device_status(
     device_id: UUID,

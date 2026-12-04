@@ -10,6 +10,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.database import Base, get_session
+from app.db.models import UserRow
+from app.security import create_access_token, hash_password
 from app.events import DeviceCreated, EventBus
 from app.logging_config import configure_logging
 from app.main import create_app
@@ -29,6 +31,11 @@ def client(tmp_path) -> Generator[TestClient, None, None]:
         autocommit=False,
         expire_on_commit=False,
     )
+    with test_session_factory() as session:
+        user = UserRow(username="test-admin", hashed_password=hash_password("test-password"), role="admin")
+        session.add(user)
+        session.commit()
+        token = create_access_token(user.id)
 
     def override_get_session() -> Generator[Session, None, None]:
         session = test_session_factory()
@@ -45,6 +52,7 @@ def client(tmp_path) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_session] = override_get_session
     try:
         with TestClient(app, raise_server_exceptions=False) as test_client:
+            test_client.headers["Authorization"] = f"Bearer {token}"
             yield test_client
     finally:
         app.dependency_overrides.clear()
@@ -200,6 +208,9 @@ def test_unexpected_errors_log_traceback_and_one_completion(
     )
 
     assert response.status_code == 500
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert response.text == "Internal Server Error"
     assert response.headers["X-Request-ID"] == "lab-trace-error"
 

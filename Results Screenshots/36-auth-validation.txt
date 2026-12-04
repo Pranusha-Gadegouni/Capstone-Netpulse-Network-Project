@@ -1,0 +1,30 @@
+Hands-on 9 validation, 2026-12-04
+
+Baseline: 44 tests passed, one Starlette/httpx warning; frontend build passed.
+Final: 51 tests passed, same warning; frontend build and lint passed.
+git diff --check passed for tracked changes.
+
+Live database: 18 devices, 4 alerts, 0 users. The original devices and alerts
+were preserved. A SQLite-consistent backup was created in local-backups before
+the user table was added. Demo passwords were not configured, so persistent
+users were not seeded and live-account login remains pending.
+
+Isolated SQLite verification: seed tests insert two accounts, skip both on a
+second run, and preserve their existing hashes and roles. Admin and viewer
+logins succeeded; anonymous reads returned 401; viewer writes returned 403;
+admin registration and status updates succeeded in isolated tests. Expired,
+tampered, missing-claim, inactive-user and deleted-user tokens were rejected.
+The probe is simulated and read-only.
+
+Browser checks used a separate copy of the inventory with test-only accounts:
+admin login showed Add Device and 18 status controls; viewer login showed neither;
+logout and refresh returned to login. Browser requests confirmed 401 for a
+missing token and 403 for a viewer write. Screenshots 32-34 show these isolated
+sessions; screenshot 35 shows the live anonymous error response. The integrated
+browser produced invalid resized mobile captures, so mobile visual verification
+and real-account login remain pending.
+
+Git ignore checks passed for .env, netpulse.db and local-backups. No password,
+password hash, or token is included in this evidence. Production deployment
+requires HTTPS, managed secrets, hardened logging and rate limiting; MFA,
+refresh tokens, revocation and password reset are not implemented.

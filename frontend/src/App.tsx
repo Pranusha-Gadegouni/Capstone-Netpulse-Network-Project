@@ -8,6 +8,7 @@ import {
   Clock3,
   Database,
   HardDrive,
+  LogOut,
   BellRing,
   Plus,
   Network,
@@ -20,6 +21,8 @@ import {
   WifiOff,
 } from 'lucide-react'
 import './App.css'
+import { useAuth } from './auth-context'
+import LoginPage from './LoginPage'
 
 type DeviceStatus = 'online' | 'offline'
 type DeviceType = 'router' | 'switch' | 'server'
@@ -167,7 +170,8 @@ async function responseError(response: Response) {
   return new Error(detail)
 }
 
-function App() {
+function Dashboard() {
+  const { user, logout, request } = useAuth()
   const [devices, setDevices] = useState<Device[]>([])
   const [analytics, setAnalytics] = useState<DeviceAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
@@ -200,8 +204,8 @@ function App() {
         if (typeFilter) parameters.set('device_type', typeFilter)
         const query = parameters.toString()
         const [response, analyticsResponse] = await Promise.all([
-          fetch(`/devices${query ? `?${query}` : ''}`, { signal: controller.signal }),
-          fetch('/analytics/devices', { signal: controller.signal }),
+          request(`/devices${query ? `?${query}` : ''}`, { signal: controller.signal }),
+          request('/analytics/devices', { signal: controller.signal }),
         ])
         if (!response.ok) throw await responseError(response)
         const payload: unknown = await response.json()
@@ -235,7 +239,7 @@ function App() {
 
     void loadDevices()
     return () => controller.abort()
-  }, [refreshKey, search, statusFilter, typeFilter])
+  }, [refreshKey, search, statusFilter, typeFilter, request])
 
   async function submitDevice(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -243,7 +247,7 @@ function App() {
     setFormError(null)
     setSuccessMessage(null)
     try {
-      const response = await fetch('/devices', {
+      const response = await request('/devices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -257,6 +261,19 @@ function App() {
       setFormError(submitError instanceof Error ? submitError.message : 'Unexpected API error.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function updateStatus(device: Device, status: DeviceStatus) {
+    setError(null)
+    try {
+      const response = await request(`/devices/${device.device_id}/status`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }),
+      })
+      if (!response.ok) throw await responseError(response)
+      setRefreshKey((key) => key + 1)
+    } catch (updateError) {
+      setError(updateError instanceof Error ? updateError.message : 'Unexpected API error.')
     }
   }
 
@@ -289,6 +306,7 @@ function App() {
           <div className={`connection-state${loading ? ' connection-loading' : ''}${error ? ' connection-error' : ''}`}>
             <span /> {loading ? 'API SYNCING' : error ? 'API UNAVAILABLE' : 'API CONNECTED'}
           </div>
+          <div className="account-menu"><span>{user?.username} <b>{user?.role}</b></span><button type="button" onClick={logout} title="Log out" aria-label="Log out"><LogOut aria-hidden="true" /></button></div>
         </div>
       </header>
 
@@ -304,7 +322,7 @@ function App() {
               <Clock3 aria-hidden="true" />
               <span>{formattedUpdate ? `Updated ${formattedUpdate}` : 'Waiting for first sync'}</span>
             </div>
-            <button
+            {user?.role === 'admin' && <button
               className="add-device-button"
               type="button"
               onClick={() => {
@@ -314,7 +332,7 @@ function App() {
               }}
             >
               <Plus aria-hidden="true" /> Add Device
-            </button>
+            </button>}
             <button
               className="refresh-button"
               type="button"
@@ -545,7 +563,7 @@ function App() {
                       <td><code className="device-id">{device.device_id}</code></td>
                       <td><span className="type-label">{device.device_type}</span></td>
                       <td><code className="ip-address">{device.ip_address}</code></td>
-                      <td><span className={`status status-${device.status}`}><span />{device.status}</span></td>
+                      <td>{user?.role === 'admin' ? <select className="status-select" aria-label={`Status for ${device.name}`} value={device.status} onChange={(event) => void updateStatus(device, event.target.value as DeviceStatus)}><option value="online">Online</option><option value="offline">Offline</option></select> : <span className={`status status-${device.status}`}><span />{device.status}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -592,4 +610,7 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  const { user } = useAuth()
+  return user ? <Dashboard /> : <LoginPage />
+}

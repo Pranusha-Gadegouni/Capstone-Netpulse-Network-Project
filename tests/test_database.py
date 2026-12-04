@@ -3,15 +3,35 @@ from unittest.mock import Mock
 
 import pytest
 from sqlalchemy import create_engine, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import database
-from app.db.models import AlertRow, DeviceRow
+from app.db.models import AlertRow, DeviceRow, UserRow
 from app.events import create_offline_alert
 from app.models import DeviceResponse
 from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
 from app.services import device_service as device_service_module
 from app.services.device_service import DeviceService
+from app.schemas import UserResponse
+
+
+def test_user_constraints_and_safe_response(tmp_path) -> None:
+    engine = create_engine(f"sqlite:///{tmp_path / 'users.db'}")
+    database.Base.metadata.create_all(bind=engine)
+    with Session(engine) as session:
+        user = UserRow(username="operator", hashed_password="not-a-real-hash", role="admin")
+        session.add(user)
+        session.commit()
+        assert "hashed_password" not in UserResponse.model_validate(user).model_dump()
+        session.add(UserRow(username="operator", hashed_password="hash", role="viewer"))
+        with pytest.raises(IntegrityError):
+            session.commit()
+        session.rollback()
+        session.add(UserRow(username="other", hashed_password="hash", role="invalid"))
+        with pytest.raises(IntegrityError):
+            session.commit()
+    engine.dispose()
 
 
 def test_get_session_commits_and_closes_on_success(

@@ -2,6 +2,8 @@ NETPULSE NETWORK PROJECT
 
 A small FastAPI modular monolith with route, service, repository, and event responsibilities. Device records and alerts are stored in SQLite at `netpulse.db` and persist across server restarts.
 
+Hands-on 9 security observations and baseline results are documented in [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md). The user table is additive; back up the existing database before applying schema changes.
+
 For the independent Hands-on 8 Django implementation, open
 [`Django/`](Django/) as a separate workspace and follow
 its [setup instructions](Django/README.md). It uses a separate Django
@@ -13,10 +15,29 @@ SQLite database and does not integrate with the FastAPI/React application.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload --port 8001
 ```
 
-API documentation is available at `http://127.0.0.1:8000/docs`.
+API documentation is available at `http://127.0.0.1:8001/docs`.
+
+## Hands-on 9: Authentication
+
+The first application import creates a random local JWT signing secret in the ignored `.env` if no `JWT_SECRET_KEY` is configured. Keep this file private and use a securely managed, stable secret in deployed environments. The local demo uses HTTP and is not production-ready.
+
+Add `DEMO_ADMIN_PASSWORD` and `DEMO_VIEWER_PASSWORD` to the existing `.env` locally, each 12 to 1024 characters. Do not paste passwords into chat, screenshots, or source control. Then run:
+
+```bash
+python -m scripts.seed_users
+python -m scripts.seed_users
+```
+
+The accounts are named `admin` and `viewer`. The first run inserts missing accounts; later runs skip existing usernames without changing their passwords or roles. Back up `netpulse.db` before schema changes. `create_all` adds the users table without replacing devices or alerts. Existing account credentials are not reset by this script.
+
+`POST /auth/login` is public and returns a 30-minute HS256 bearer token. `GET /auth/me` returns a password-free profile. Health and local API documentation remain public; device, alert and analytics reads require either role; registration and status changes require admin. Missing or invalid tokens return 401 with `WWW-Authenticate: Bearer`; insufficient role returns 403. The simulated probe is read-only.
+
+Passwords are one-way Argon2 hashes used for credential verification. JWT signing uses a separate secret to verify token integrity and expiration; signing is not password hashing or encryption. The React app keeps tokens and profiles in memory only. Logout or browser refresh clears the session, requiring a new login. No tokens or passwords are stored in browser storage.
+
+Local CORS permits only `http://localhost:5173` and `http://127.0.0.1:5173`. The development setup has no MFA, refresh tokens, token revocation, password reset, or production rate limiting. Production requires HTTPS, managed secrets, hardened logging and deployment-specific security controls.
 
 ## Device List Filters and Pagination
 
@@ -37,7 +58,7 @@ From the project root, run `python scripts/seed_devices.py`. The script adds the
 
 ## Run the React Dashboard
 
-Keep the FastAPI server running at `http://127.0.0.1:8000`, then open a second terminal:
+Keep the FastAPI server running at `http://127.0.0.1:8001`, then open a second terminal:
 
 ```bash
 cd frontend
@@ -46,7 +67,7 @@ npm run build
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development proxy forwards `/devices` to the FastAPI service.
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development proxy forwards `/auth`, `/devices`, `/alerts`, and `/analytics` to the FastAPI service.
 
 ## Hands-on 7: Device and Alert Analytics
 
@@ -98,8 +119,10 @@ The ordered evidence set is in `Results Screenshots/`; its companion HTML index 
 | 22 | `22-hands-on-7-dashboard-desktop.png` | Live analytics dashboard showing device distribution, repeated alerts, latest alerts, and inventory. |
 | 23 | `23-hands-on-7-dashboard-mobile.png` | Live responsive Hands-on 7 analytics dashboard on a narrow viewport. |
 | 24 | `24-hands-on-7-validation.txt` | Live endpoint totals, idempotent demo seed results, SQLite query plans, backup path, and final validations. |
+| 32-34 | `32-auth-login.png`, `33-auth-admin.png`, `34-auth-viewer.png` | Login and role-specific dashboards using an isolated inventory copy and test accounts. |
+| 35-36 | `35-auth-401.png`, `36-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results, including pending checks. |
 
-The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8000/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
+The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8001/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 
 ## Request IDs and Logs
 
