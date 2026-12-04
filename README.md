@@ -1,4 +1,4 @@
-NETPULSE NETWORK PROJECT
+# NetPulse Network Project
 
 A small FastAPI modular monolith with route, service, repository, and event responsibilities. Device records and alerts are stored in SQLite at `netpulse.db` and persist across server restarts.
 
@@ -19,6 +19,45 @@ python -m uvicorn app.main:app --reload --port 8001
 ```
 
 API documentation is available at `http://127.0.0.1:8001/docs`.
+
+## Architecture
+
+NetPulse is one deployable modular monolith: a single FastAPI process with clear internal layers.
+
+- **Routes** (`app/routes/`) handle HTTP only: Pydantic validation, response models and calling the service.
+- **Service** (`app/services/device_service.py`) holds business rules: registration, lookups, and detecting the online-to-offline transition. It raises `DeviceAlreadyExistsError` and `DeviceNotFoundError` and knows nothing about HTTP.
+- **Repository** (`app/repositories/`) owns storage behind the `DeviceRepository` Protocol in `contracts.py`. Hands-on 1-2 used `InMemoryDeviceRepository`; Hands-on 3 swapped in `SQLAlchemyDeviceRepository` through dependency injection without changing service rules.
+- **Events** (`app/events.py`) `create_offline_alert` builds the alert and records it only through `repository.save_alert()`. Only the first online-to-offline transition creates an alert; offline registration and repeated offline updates do not.
+
+Domain errors are mapped centrally in `app/main.py`: duplicate devices return 409, unknown devices return 404, and invalid input returns 422.
+
+## Device Summary, Probe and Async Demo
+
+`GET /devices/summary` returns `total_devices`, `online_count`, `offline_count` and sorted unique `device_types`. It is declared before `/devices/{device_id}` so `summary` is not treated as a device ID.
+
+`GET /devices/{device_id}/probe` is a simulated asynchronous check: it returns 404 for unknown devices, waits 0.2 seconds with `asyncio.sleep`, and returns `reachable=true` and `simulated=true`. It never contacts real devices or changes status or alerts.
+
+To compare sequential and concurrent waiting, run from the project root:
+
+```bash
+python -m examples.async_probe_demo
+```
+
+Three probes run one after another (about 0.6 s), then together with `asyncio.gather` (about 0.2 s).
+
+In Hands-on 1-2 the in-memory repository cleared all devices and alerts whenever the server restarted. Since Hands-on 3, data is stored in `netpulse.db` and survives restarts.
+
+## SQLite Persistence and CRUD Demo
+
+`get_session()` opens one SQLAlchemy session per request, commits once on success, rolls back on any exception and always closes. A status change and its alert are saved in the same transaction. Tests use temporary SQLite files and never touch `netpulse.db`, which is ignored by Git.
+
+Create, Read and Update are available through the API. Delete is demonstrated without a public DELETE endpoint:
+
+```bash
+python -m examples.sqlite_crud_demo
+```
+
+The script uses a temporary SQLite database and prints each CRUD step.
 
 ## Hands-on 9: Authentication
 
@@ -69,6 +108,8 @@ npm run dev
 
 Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development proxy forwards `/auth`, `/devices`, `/alerts`, and `/analytics` to the FastAPI service.
 
+The dashboard shows Total, Online and Offline cards and the device inventory. Admins can use **Add Device** to register a device through `POST /devices`; the form validates required fields, shows loading, success and error states, then refreshes the inventory and cards. Search, Status (All/Online/Offline) and Device Type (All/Router/Switch/Server) filters are sent to `GET /devices` as query parameters and work together; **Clear Filters** restores the full inventory. Summary cards always reflect the full inventory, not the filtered rows.
+
 ## Hands-on 7: Device and Alert Analytics
 
 `GET /analytics/devices` is a read-only endpoint backed by the existing `devices` and `alerts` SQLite tables. It returns device totals, type/status counts, alert totals and per-device counts, devices with repeated alerts, and the ten most recent alert records. The React dashboard reads this endpoint for its summary cards, device-type stacked bars, repeated-alert list, and latest-alert cards; it shows explicit loading, empty, and error states.
@@ -87,7 +128,7 @@ python -m scripts.seed_demo_alerts --cleanup
 
 Cleanup also makes a new backup first and leaves operational alerts and device rows unchanged. To use another existing database, pass `--database /path/to/netpulse.db`; to choose a backup directory, pass `--backup-dir /path/to/backups`.
 
-The alert analytics use a `LEFT OUTER JOIN` so devices without alerts remain visible, an `INNER JOIN` plus `GROUP BY`/`HAVING` for repeated-alert devices, and a latest-alert subquery ordered by timestamp and ID. SQLite indexes on `alerts.device_id` and `(timestamp, id)` support these join and latest-event query patterns.
+The alert analytics use a `LEFT OUTER JOIN` so devices without alerts remain visible, an `INNER JOIN` plus `GROUP BY`/`HAVING` for repeated-alert devices, and a latest-alert subquery ordered by timestamp and ID. SQLite indexes on `alerts.device_id` and `(timestamp, id)` support these join and latest-event query patterns. `EXPLAIN QUERY PLAN` confirmed both joins use `ix_alerts_device_id` and the latest-alert ordering uses `ix_alerts_timestamp_id` instead of a temporary sort.
 
 ## Evidence Screenshots
 
@@ -154,10 +195,16 @@ The redaction processor masks top-level fields named `password`, `token`, `api_k
 
 ## ASGI and WSGI
 
-FastAPI and Uvicorn serve the API through ASGI. Persistence currently uses synchronous SQLAlchemy sessions and repositories. FastAPI runs synchronous `def` route handlers in its worker thread pool, which keeps blocking database calls off the event loop; avoid adding synchronous database work directly to `async def` handlers. This keeps the current repository and transaction model simple, while an async SQLAlchemy migration may be useful if database concurrency becomes a bottleneck.
+FastAPI and Uvicorn serve the API through ASGI. Uvicorn is the ASGI server; FastAPI is the ASGI application. ASGI supports `async` endpoints such as the simulated probe, so one worker can wait on many I/O operations at once. The older WSGI interface (used by Flask and classic Django deployments) is synchronous: each request occupies a worker until it finishes.
+
+Persistence currently uses synchronous SQLAlchemy sessions and repositories. FastAPI runs synchronous `def` route handlers in its worker thread pool, which keeps blocking database calls off the event loop; avoid adding synchronous database work directly to `async def` handlers. This keeps the current repository and transaction model simple, while an async SQLAlchemy migration may be useful if database concurrency becomes a bottleneck.
 
 ## Test
 
 ```bash
 python -m pytest -q
+git diff --check
+cd frontend
+npm run build
+npm run lint
 ```
