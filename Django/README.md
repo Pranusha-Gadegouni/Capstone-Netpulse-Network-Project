@@ -1,7 +1,7 @@
 # NetPulse Hands-on 8: Django Fundamentals and Admin
 
 This folder is an independent Django workspace for the NetPulse scenario. Open
-`hands-on-8-django/` as a separate VS Code workspace. Its `db.sqlite3` and
+`Django/` as a separate VS Code workspace. Its `db.sqlite3` and
 `.venv/` are local to this project; it does not use the earlier FastAPI/React
 application or its database.
 
@@ -116,12 +116,12 @@ view queries the model, passes values to templates, and Django renders HTML.
 
 ## Evidence checklist
 
-- [Empty dashboard](evidence/01-empty-dashboard.png) before seeding.
-- [Seeded dashboard](evidence/02-dashboard-seeded.png) showing 15/11/4/5.
-- [Inventory](evidence/03-inventory.png) and
-  [combined search/type/status filter](evidence/04-search-and-filters.png).
-- [Seed, ORM, and test results](evidence/05-validation.txt).
-- [Responsive dashboard](evidence/06-dashboard-mobile.png) and
-  [passing automated test output](evidence/07-django-test-results.png).
+- [Empty dashboard](../Results%20Screenshots/25-django-empty-dashboard.png) before seeding.
+- [Seeded dashboard](../Results%20Screenshots/26-django-dashboard-seeded.png) showing 15/11/4/5.
+- [Inventory](../Results%20Screenshots/27-django-inventory.png) and
+  [combined search/type/status filter](../Results%20Screenshots/28-django-search-and-filters.png).
+- [Seed, ORM, and test results](../Results%20Screenshots/29-django-validation.txt).
+- [Responsive dashboard](../Results%20Screenshots/30-django-dashboard-mobile.png) and
+  [passing automated test output](../Results%20Screenshots/31-django-test-results.png).
 - Sign in with your own superuser and capture Admin Devices with Add/Change,
   search and filters. The project does not create or store a demo superuser.

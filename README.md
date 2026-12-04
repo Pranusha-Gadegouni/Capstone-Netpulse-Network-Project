@@ -3,8 +3,8 @@ NETPULSE NETWORK PROJECT
 A small FastAPI modular monolith with route, service, repository, and event responsibilities. Device records and alerts are stored in SQLite at `netpulse.db` and persist across server restarts.
 
 For the independent Hands-on 8 Django implementation, open
-[`hands-on-8-django/`](hands-on-8-django/) as a separate workspace and follow
-its [setup instructions](hands-on-8-django/README.md). It uses a separate Django
+[`Django/`](Django/) as a separate workspace and follow
+its [setup instructions](Django/README.md). It uses a separate Django
 SQLite database and does not integrate with the FastAPI/React application.
 
 ## Run NetPulse

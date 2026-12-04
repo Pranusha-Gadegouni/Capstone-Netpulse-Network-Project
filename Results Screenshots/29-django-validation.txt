@@ -1,6 +1,6 @@
 NetPulse Hands-on 8 — local verification, 2026-12-04
 
-Independent workspace: hands-on-8-django/
+Independent workspace: Django/
 Python 3.12.3, Django 5.2.20, separate db.sqlite3.
 
 Before seeding: dashboard 0 total / 0 online / 0 offline / 0 locations.
