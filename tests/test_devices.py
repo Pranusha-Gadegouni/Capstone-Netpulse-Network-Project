@@ -295,6 +295,111 @@ def test_device_summary_returns_counts_and_sorted_unique_types(
     }
 
 
+def test_device_analytics_groups_counts_joins_and_finds_repeated_alerts(
+    client: TestClient,
+) -> None:
+    router = client.post(
+        "/devices",
+        json={
+            "name": "Analytics Router",
+            "device_type": "router",
+            "ip_address": "192.168.30.1",
+        },
+    ).json()
+    switch = client.post(
+        "/devices",
+        json={
+            "name": "Analytics Switch",
+            "device_type": "switch",
+            "ip_address": "192.168.30.2",
+        },
+    ).json()
+    server = client.post(
+        "/devices",
+        json={
+            "name": "Analytics Server",
+            "device_type": "server",
+            "ip_address": "192.168.30.3",
+        },
+    ).json()
+    client.patch(
+        f"/devices/{switch['device_id']}/status", json={"status": "offline"}
+    )
+    client.patch(
+        f"/devices/{switch['device_id']}/status", json={"status": "online"}
+    )
+    client.patch(
+        f"/devices/{switch['device_id']}/status", json={"status": "offline"}
+    )
+
+    response = client.get("/analytics/devices")
+
+    assert response.status_code == 200
+    analytics = response.json()
+    assert (
+        analytics["total_devices"],
+        analytics["online_count"],
+        analytics["offline_count"],
+    ) == (3, 2, 1)
+    assert analytics["devices_by_type"] == [
+        {
+            "device_type": "router",
+            "total_count": 1,
+            "online_count": 1,
+            "offline_count": 0,
+        },
+        {
+            "device_type": "switch",
+            "total_count": 1,
+            "online_count": 0,
+            "offline_count": 1,
+        },
+        {
+            "device_type": "server",
+            "total_count": 1,
+            "online_count": 1,
+            "offline_count": 0,
+        },
+    ]
+    assert analytics["total_alerts"] == 2
+    alert_counts = {
+        row["device_id"]: row["alert_count"]
+        for row in analytics["alerts_per_device"]
+    }
+    assert alert_counts == {
+        router["device_id"]: 0,
+        switch["device_id"]: 2,
+        server["device_id"]: 0,
+    }
+    assert analytics["repeated_alert_devices"] == [
+        {
+            "device_id": switch["device_id"],
+            "device_name": "Analytics Switch",
+            "device_type": "switch",
+            "status": "offline",
+            "alert_count": 2,
+        }
+    ]
+    assert len(analytics["latest_alerts"]) == 2
+    assert analytics["latest_alerts"][0]["id"] > analytics["latest_alerts"][1]["id"]
+
+
+def test_device_analytics_handles_empty_database(client: TestClient) -> None:
+    response = client.get("/analytics/devices")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "total_devices": 0,
+        "online_count": 0,
+        "offline_count": 0,
+        "devices_by_type": [],
+        "total_alerts": 0,
+        "alerts_per_device": [],
+        "repeated_alert_devices": [],
+        "latest_alerts": [],
+    }
+
+
 def test_probe_is_simulated_and_does_not_change_device_or_alerts(
     client: TestClient,
 ) -> None:

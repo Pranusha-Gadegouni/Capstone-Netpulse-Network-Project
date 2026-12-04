@@ -10,6 +10,7 @@ from app.events import (
 )
 from app.models import (
     DeviceCreate,
+    DeviceAnalyticsResponse,
     DeviceResponse,
     DeviceStatus,
     DeviceSummaryResponse,
@@ -78,6 +79,9 @@ class DeviceService:
             limit=limit,
             offset=offset,
         )
+
+    def get_analytics(self) -> DeviceAnalyticsResponse:
+        return self.repository.get_analytics()
 
     def get_device_summary(self) -> DeviceSummaryResponse:
         devices = self.repository.list_devices()

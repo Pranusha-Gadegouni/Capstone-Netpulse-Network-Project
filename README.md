@@ -43,6 +43,26 @@ npm run dev
 
 Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development proxy forwards `/devices` to the FastAPI service.
 
+## Hands-on 7: Device and Alert Analytics
+
+`GET /analytics/devices` is a read-only endpoint backed by the existing `devices` and `alerts` SQLite tables. It returns device totals, type/status counts, alert totals and per-device counts, devices with repeated alerts, and the ten most recent alert records. The React dashboard reads this endpoint for its summary cards, device-type stacked bars, repeated-alert list, and latest-alert cards; it shows explicit loading, empty, and error states.
+
+To demonstrate repeat alerts using existing devices, back up the database and seed marked demo alerts:
+
+```bash
+python -m scripts.seed_demo_alerts
+```
+
+The script checks that the current database already has the expected `devices` and `alerts` columns and does not create or replace tables. Before writing, it creates a SQLite-consistent backup in the ignored `local-backups/` directory. Seeded messages start with `DEMO-HO7:`; a second run skips existing matching demo alerts. To remove only those marked records, run:
+
+```bash
+python -m scripts.seed_demo_alerts --cleanup
+```
+
+Cleanup also makes a new backup first and leaves operational alerts and device rows unchanged. To use another existing database, pass `--database /path/to/netpulse.db`; to choose a backup directory, pass `--backup-dir /path/to/backups`.
+
+The alert analytics use a `LEFT OUTER JOIN` so devices without alerts remain visible, an `INNER JOIN` plus `GROUP BY`/`HAVING` for repeated-alert devices, and a latest-alert subquery ordered by timestamp and ID. SQLite indexes on `alerts.device_id` and `(timestamp, id)` support these join and latest-event query patterns.
+
 ## Evidence Screenshots
 
 The ordered evidence set is in `Results Screenshots/`; its companion HTML index is `Results Screenshots/evidence.html`.
@@ -70,6 +90,9 @@ The ordered evidence set is in `Results Screenshots/`; its companion HTML index 
 | 19 | `19-add-device-form.png` | Add Device form populated with the lab example values, before submission. |
 | 20 | `20-search-and-filters.png` | Backend-filtered Chennai router result with online status selected. |
 | 21 | `21-react-dashboard-mobile.png` | Hands-on 6 responsive mobile dashboard with registration and filters. |
+| 22 | `22-hands-on-7-dashboard-desktop.png` | Live analytics dashboard showing device distribution, repeated alerts, latest alerts, and inventory. |
+| 23 | `23-hands-on-7-dashboard-mobile.png` | Live responsive Hands-on 7 analytics dashboard on a narrow viewport. |
+| 24 | `24-hands-on-7-validation.txt` | Live endpoint totals, idempotent demo seed results, SQLite query plans, backup path, and final validations. |
 
 The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8000/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 

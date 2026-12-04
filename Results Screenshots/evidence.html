@@ -24,7 +24,7 @@ small { color: #51616d; }
 <main>
 <header id="overview">
 <h1>NetPulse Submission Evidence</h1>
-<p>Evidence captured 2026-11-30 to 2026-12-03. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
+<p>Evidence captured 2026-11-30 to 2026-12-04. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
 </header>
 <section id="endpoints">
 <h2>1. Existing API endpoints</h2>
@@ -101,6 +101,16 @@ Focused test: 1 passed</pre>
 Frontend: npm run build passed; npm run lint passed.
 Registration: POST /devices returned 201; the generated-ID device persisted and appeared in GET /devices.
 Filtering: GET /devices?search=Chennai&amp;status=online&amp;device_type=router returned the matching router; Clear Filters restored the full inventory and summary counts.</pre>
+</section>
+<section id="hands-on-7">
+<h2>11. Hands-on 7 analytics and dashboard</h2>
+<p><a href="22-hands-on-7-dashboard-desktop.png"><strong>22-hands-on-7-dashboard-desktop.png</strong></a> shows the live totals, grouped stacked bars, repeated-alert device, latest alerts, and inventory. <a href="23-hands-on-7-dashboard-mobile.png"><strong>23-hands-on-7-dashboard-mobile.png</strong></a> captures the responsive view.</p>
+<p>The live Swagger operation <code>GET /analytics/devices</code> returned HTTP 200: 18 devices (14 online, 4 offline), 4 alerts, and 1 repeated-alert device (Branch-Router-02). Latest alert IDs were 4, 3, 2, 1 in timestamp order.</p>
+<p>The repeatable seed created alert IDs 1–4, then a second run skipped all 4 without adding records. The SQLite backup is stored locally at <code>local-backups/netpulse-before-hands-on-7-alerts-20261204-035647-652067.db</code>; local database and backups are excluded from Git.</p>
+<p>See <a href="24-hands-on-7-validation.txt"><strong>24-hands-on-7-validation.txt</strong></a> for the actual query plans, backup details, and validation commands.</p>
+<pre>Backend: 44 passed, 1 existing Starlette/httpx deprecation warning.
+Frontend: npm run build and npm run lint passed.
+SQLite: ix_alerts_device_id used by both alert joins; ix_alerts_timestamp_id used for latest-alert ordering.</pre>
 </section>
 </main>
 </body>

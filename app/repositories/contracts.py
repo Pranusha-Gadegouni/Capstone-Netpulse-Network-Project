@@ -1,10 +1,18 @@
 from typing import Protocol
 from uuid import UUID
 
-from app.models import AlertResponse, DeviceResponse, DeviceStatus, DeviceType
+from app.models import (
+    AlertResponse,
+    DeviceAnalyticsResponse,
+    DeviceResponse,
+    DeviceStatus,
+    DeviceType,
+)
 
 
 class DeviceRepository(Protocol):
+    def get_analytics(self) -> DeviceAnalyticsResponse: ...
+
     def add_device(self, device: DeviceResponse) -> DeviceResponse: ...
 
     def list_devices(

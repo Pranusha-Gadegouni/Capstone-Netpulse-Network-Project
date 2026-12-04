@@ -1,0 +1,56 @@
+NetPulse Hands-on 7 validation
+Captured: 2026-12-04
+
+SQLite schema used
+- devices(device_id, name, device_type, ip_address, status)
+- alerts(id, device_id, message, timestamp)
+
+Live GET /analytics/devices
+- HTTP 200
+- 18 total devices: 14 online, 4 offline
+- Router: 8 total, 6 online, 2 offline
+- Server: 5 total, 4 online, 1 offline
+- Switch: 5 total, 4 online, 1 offline
+- 4 total alerts
+- 1 repeated-alert device: Branch-Router-02 (2 alerts)
+- Latest alert IDs, newest first: 4, 3, 2, 1
+- Alert IDs 1-4 are marked DEMO-HO7 records. Device rows stayed unchanged.
+- Example JSON excerpt:
+  {"total_devices":18,"online_count":14,"offline_count":4,
+   "devices_by_type":[{"device_type":"router","total_count":8,"online_count":6,"offline_count":2},
+   {"device_type":"switch","total_count":5,"online_count":4,"offline_count":1},
+   {"device_type":"server","total_count":5,"online_count":4,"offline_count":1}],
+   "total_alerts":4,
+   "repeated_alert_devices":[{"device_name":"Branch-Router-02","alert_count":2}],
+   "latest_alerts":[{"id":4,"device_name":"Cisco-Core-Router-01",
+   "message":"DEMO-HO7: Connectivity probe missed"}]}
+
+Backup and repeatability
+- Pre-seed SQLite backup:
+  local-backups/netpulse-before-hands-on-7-alerts-20261204-035647-652067.db
+- First seed: inserted 4, skipped 0.
+- Second seed: inserted 0, skipped 4; total remained 4.
+- Cleanup is limited to messages beginning with DEMO-HO7::
+  python -m scripts.seed_demo_alerts --cleanup
+- Cleanup is tested against isolated SQLite data and leaves unmarked alerts intact.
+- Local database and backup files are ignored by Git.
+
+EXPLAIN QUERY PLAN findings on the existing SQLite database
+- LEFT OUTER JOIN alert counts:
+  SCAN devices using sqlite_autoindex_devices_1
+  SEARCH alerts using covering index ix_alerts_device_id (device_id=?) LEFT-JOIN
+- INNER JOIN repeated-alert aggregation:
+  SCAN devices using sqlite_autoindex_devices_1
+  SEARCH alerts using covering index ix_alerts_device_id (device_id=?)
+- Latest alert ordering:
+  SCAN alerts using index ix_alerts_timestamp_id
+- The indexes avoid SQLite's automatic join index and temporary latest-alert sort.
+  Startup creates these two indexes for existing databases without replacing tables.
+
+Validation
+- .venv/bin/python -m pytest -q: 44 passed, 1 existing Starlette/httpx deprecation warning.
+- cd frontend && npm run build: passed (TypeScript and Vite production build).
+- cd frontend && npm run lint: passed.
+- git diff --check: passed.
+- API response was executed in Swagger; the live dashboard matched the response.
+- Browser interaction checks and screenshots verified desktop/mobile analytics rendering.

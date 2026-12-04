@@ -8,6 +8,7 @@ import {
   Clock3,
   Database,
   HardDrive,
+  BellRing,
   Plus,
   Network,
   Search,
@@ -31,10 +32,38 @@ type Device = {
   status: DeviceStatus
 }
 
-type DeviceSummary = {
+type DeviceTypeAnalytics = {
+  device_type: DeviceType
+  total_count: number
+  online_count: number
+  offline_count: number
+}
+
+type DeviceAlertCount = {
+  device_id: string
+  device_name: string
+  device_type: DeviceType
+  status: DeviceStatus
+  alert_count: number
+}
+
+type LatestAlert = {
+  id: number
+  device_id: string
+  device_name: string | null
+  message: string
+  timestamp: string
+}
+
+type DeviceAnalytics = {
   total_devices: number
   online_count: number
   offline_count: number
+  devices_by_type: DeviceTypeAnalytics[]
+  total_alerts: number
+  alerts_per_device: DeviceAlertCount[]
+  repeated_alert_devices: DeviceAlertCount[]
+  latest_alerts: LatestAlert[]
 }
 
 type DeviceForm = {
@@ -65,6 +94,55 @@ function isDevice(value: unknown): value is Device {
   )
 }
 
+function isDeviceAnalytics(value: unknown): value is DeviceAnalytics {
+  if (typeof value !== 'object' || value === null) return false
+  const record = value as Record<string, unknown>
+  const isCount = (count: unknown) => Number.isInteger(count) && Number(count) >= 0
+  const isTypeCount = (item: unknown): item is DeviceTypeAnalytics => {
+    if (typeof item !== 'object' || item === null) return false
+    const row = item as Record<string, unknown>
+    return (
+      (row.device_type === 'router' || row.device_type === 'switch' || row.device_type === 'server') &&
+      isCount(row.total_count) &&
+      isCount(row.online_count) &&
+      isCount(row.offline_count)
+    )
+  }
+  const isDeviceAlertCount = (item: unknown): item is DeviceAlertCount => {
+    if (typeof item !== 'object' || item === null) return false
+    const row = item as Record<string, unknown>
+    return (
+      typeof row.device_id === 'string' &&
+      typeof row.device_name === 'string' &&
+      (row.device_type === 'router' || row.device_type === 'switch' || row.device_type === 'server') &&
+      (row.status === 'online' || row.status === 'offline') &&
+      isCount(row.alert_count)
+    )
+  }
+  const isLatestAlert = (item: unknown): item is LatestAlert => {
+    if (typeof item !== 'object' || item === null) return false
+    const row = item as Record<string, unknown>
+    return (
+      isCount(row.id) &&
+      typeof row.device_id === 'string' &&
+      (typeof row.device_name === 'string' || row.device_name === null) &&
+      typeof row.message === 'string' &&
+      typeof row.timestamp === 'string' &&
+      !Number.isNaN(Date.parse(row.timestamp))
+    )
+  }
+  return (
+    isCount(record.total_devices) &&
+    isCount(record.online_count) &&
+    isCount(record.offline_count) &&
+    isCount(record.total_alerts) &&
+    Array.isArray(record.devices_by_type) && record.devices_by_type.every(isTypeCount) &&
+    Array.isArray(record.alerts_per_device) && record.alerts_per_device.every(isDeviceAlertCount) &&
+    Array.isArray(record.repeated_alert_devices) && record.repeated_alert_devices.every(isDeviceAlertCount) &&
+    Array.isArray(record.latest_alerts) && record.latest_alerts.every(isLatestAlert)
+  )
+}
+
 function DeviceGlyph({ type }: { type: DeviceType }) {
   if (type === 'router') return <Router aria-hidden="true" />
   if (type === 'switch') return <Network aria-hidden="true" />
@@ -91,9 +169,11 @@ async function responseError(response: Response) {
 
 function App() {
   const [devices, setDevices] = useState<Device[]>([])
-  const [summary, setSummary] = useState<DeviceSummary | null>(null)
+  const [analytics, setAnalytics] = useState<DeviceAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
+  const [analyticsLoading, setAnalyticsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null)
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const [search, setSearch] = useState('')
@@ -110,37 +190,44 @@ function App() {
 
     async function loadDevices() {
       setLoading(true)
+      setAnalyticsLoading(true)
       setError(null)
+      setAnalyticsError(null)
       try {
         const parameters = new URLSearchParams()
         if (search.trim()) parameters.set('search', search.trim())
         if (statusFilter) parameters.set('status', statusFilter)
         if (typeFilter) parameters.set('device_type', typeFilter)
         const query = parameters.toString()
-        const [response, summaryResponse] = await Promise.all([
+        const [response, analyticsResponse] = await Promise.all([
           fetch(`/devices${query ? `?${query}` : ''}`, { signal: controller.signal }),
-          fetch('/devices/summary', { signal: controller.signal }),
+          fetch('/analytics/devices', { signal: controller.signal }),
         ])
         if (!response.ok) throw await responseError(response)
-        if (!summaryResponse.ok) throw await responseError(summaryResponse)
         const payload: unknown = await response.json()
-        const summaryPayload: unknown = await summaryResponse.json()
         if (!Array.isArray(payload) || !payload.every(isDevice)) {
           throw new Error('The API response did not match the device inventory format.')
         }
-        if (
-          typeof summaryPayload !== 'object' || summaryPayload === null ||
-          !('total_devices' in summaryPayload) || !('online_count' in summaryPayload) ||
-          !('offline_count' in summaryPayload)
-        ) {
-          throw new Error('The API response did not match the device summary format.')
-        }
         setDevices(payload)
-        setSummary(summaryPayload as DeviceSummary)
         setUpdatedAt(new Date())
+        try {
+          if (!analyticsResponse.ok) throw await responseError(analyticsResponse)
+          const analyticsPayload: unknown = await analyticsResponse.json()
+          if (!isDeviceAnalytics(analyticsPayload)) {
+            throw new Error('The API response did not match the device analytics format.')
+          }
+          setAnalytics(analyticsPayload)
+        } catch (loadError) {
+          if (loadError instanceof Error && loadError.name === 'AbortError') return
+          setAnalyticsError(loadError instanceof Error ? loadError.message : 'Unexpected API error.')
+        } finally {
+          if (!controller.signal.aborted) setAnalyticsLoading(false)
+        }
       } catch (loadError) {
         if (loadError instanceof Error && loadError.name === 'AbortError') return
         setError(loadError instanceof Error ? loadError.message : 'Unexpected API error.')
+        setAnalyticsError(loadError instanceof Error ? loadError.message : 'Unexpected API error.')
+        setAnalyticsLoading(false)
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -244,18 +331,124 @@ function App() {
         <section className="metrics" aria-label="Device totals">
           <article className="metric metric-total">
             <div className="metric-top"><span>Total devices</span><span className="metric-icon"><HardDrive aria-hidden="true" /></span></div>
-            <div className="metric-value">{loading && !summary ? '—' : summary?.total_devices ?? 0}</div>
+            <div className="metric-value">{analyticsLoading && !analytics ? '—' : analytics?.total_devices ?? '—'}</div>
             <div className="metric-foot"><span className="metric-indicator" /> Inventory records</div>
           </article>
           <article className="metric metric-online">
             <div className="metric-top"><span>Online</span><span className="metric-icon"><Wifi aria-hidden="true" /></span></div>
-            <div className="metric-value">{loading && !summary ? '—' : summary?.online_count ?? 0}</div>
+            <div className="metric-value">{analyticsLoading && !analytics ? '—' : analytics?.online_count ?? '—'}</div>
             <div className="metric-foot"><span className="metric-indicator" /> Reporting normally</div>
           </article>
           <article className="metric metric-offline">
             <div className="metric-top"><span>Offline</span><span className="metric-icon"><WifiOff aria-hidden="true" /></span></div>
-            <div className="metric-value">{loading && !summary ? '—' : summary?.offline_count ?? 0}</div>
+            <div className="metric-value">{analyticsLoading && !analytics ? '—' : analytics?.offline_count ?? '—'}</div>
             <div className="metric-foot"><span className="metric-indicator" /> Requires attention</div>
+          </article>
+        </section>
+
+        <section className="analytics-grid" aria-label="Device and alert analytics">
+          <article className="analytics-card device-analytics" aria-labelledby="device-analytics-title">
+            <div className="analytics-card-heading">
+              <div>
+                <div className="section-kicker">DISTRIBUTION BY DEVICE TYPE</div>
+                <h2 id="device-analytics-title">Device analytics</h2>
+              </div>
+              <span className="analytics-icon"><HardDrive aria-hidden="true" /></span>
+            </div>
+            {analyticsError ? (
+              <div className="analytics-state error-copy" role="alert">Analytics unavailable: {analyticsError}</div>
+            ) : analyticsLoading && !analytics ? (
+              <div className="analytics-state" role="status">Loading device analytics…</div>
+            ) : !analytics || analytics.devices_by_type.length === 0 ? (
+              <div className="analytics-state">No device analytics to display yet.</div>
+            ) : (
+              <div className="distribution-list">
+                {analytics.devices_by_type.map((row) => {
+                  const onlineWidth = row.total_count ? (row.online_count / row.total_count) * 100 : 0
+                  const offlineWidth = row.total_count ? (row.offline_count / row.total_count) * 100 : 0
+                  return (
+                    <div className="distribution-row" key={row.device_type}>
+                      <div className="distribution-label">
+                        <span>{row.device_type}</span>
+                        <span className="distribution-total">{row.total_count} devices</span>
+                      </div>
+                      <div
+                        className="stacked-bar"
+                        role="img"
+                        aria-label={`${row.device_type}: ${row.online_count} online, ${row.offline_count} offline`}
+                      >
+                        <span className="bar-online" style={{ width: `${onlineWidth}%` }} />
+                        <span className="bar-offline" style={{ width: `${offlineWidth}%` }} />
+                      </div>
+                      <div className="distribution-counts">
+                        <span><i className="legend-online" /> {row.online_count} online</span>
+                        <span><i className="legend-offline" /> {row.offline_count} offline</span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+            <div className="analytics-card-footer">Counts grouped by device type and status</div>
+          </article>
+
+          <article className="analytics-card alert-analytics" aria-labelledby="alert-analytics-title">
+            <div className="analytics-card-heading">
+              <div>
+                <div className="section-kicker">RECENT NETWORK EVENTS</div>
+                <h2 id="alert-analytics-title">Alert analytics</h2>
+              </div>
+              <span className="analytics-icon alert-icon"><BellRing aria-hidden="true" /></span>
+            </div>
+            {analyticsError ? (
+              <div className="analytics-state error-copy" role="alert">Analytics unavailable: {analyticsError}</div>
+            ) : analyticsLoading && !analytics ? (
+              <div className="analytics-state" role="status">Loading alert analytics…</div>
+            ) : !analytics ? (
+              <div className="analytics-state">Alert analytics are unavailable.</div>
+            ) : (
+              <>
+                <div className="alert-summary">
+                  <div><span>Total alerts</span><strong>{analytics.total_alerts}</strong></div>
+                  <div><span>Repeat devices</span><strong>{analytics.repeated_alert_devices.length}</strong></div>
+                </div>
+                <div className="alert-subsection">
+                  <div className="alert-subheading">Repeated-alert devices</div>
+                  {analytics.repeated_alert_devices.length === 0 ? (
+                    <div className="alert-empty">No devices have multiple alerts.</div>
+                  ) : (
+                    <div className="repeat-list">
+                      {analytics.repeated_alert_devices.map((device) => (
+                        <div className="repeat-row" key={device.device_id}>
+                          <span><strong>{device.device_name}</strong><small>{device.device_type} · {device.status}</small></span>
+                          <b>{device.alert_count} alerts</b>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="alert-subsection latest-subsection">
+                  <div className="alert-subheading">Latest alerts</div>
+                  {analytics.latest_alerts.length === 0 ? (
+                    <div className="alert-empty">No alerts recorded.</div>
+                  ) : (
+                    <div className="latest-list">
+                      {analytics.latest_alerts.slice(0, 3).map((alert) => (
+                        <div className="latest-row" key={alert.id}>
+                          <span className="latest-alert-dot" />
+                          <span className="latest-alert-copy">
+                            <strong>{alert.device_name ?? 'Unknown device'}</strong>
+                            <small>{alert.message}</small>
+                          </span>
+                          <time dateTime={alert.timestamp}>{new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(alert.timestamp))}</time>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+            <div className="analytics-card-footer">Analytics provided by <code>GET /analytics/devices</code></div>
           </article>
         </section>
 

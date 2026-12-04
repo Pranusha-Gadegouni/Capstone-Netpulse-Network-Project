@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 netpulse.db
 netpulse.db-*
+local-backups/
+NetPulse_HandsOn07_Source.zip
