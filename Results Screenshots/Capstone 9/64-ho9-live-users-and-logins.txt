@@ -1,0 +1,20 @@
+# Live NetPulse database and API (port 8001). Passwords, hashes and tokens are not printed.
+
+$ python -m scripts.seed_users   # first run  -> Inserted 2 demo users; skipped 0 existing users.
+$ python -m scripts.seed_users   # second run -> Inserted 0 demo users; skipped 2 existing users.
+
+$ SELECT username, role, is_active FROM users
+admin | admin | 1
+viewer | viewer | 1
+devices: 18 | alerts: 4 | users: 2 
+
+POST /auth/login admin         -> 200
+POST /auth/login viewer        -> 200
+GET /auth/me (admin)           -> 200 {'username': 'admin', 'role': 'admin', 'is_active': True}
+GET /auth/me (viewer)          -> 200 {'username': 'viewer', 'role': 'viewer', 'is_active': True}
+GET /devices (no token)        -> 401 {'detail': 'Invalid credentials or token'}
+GET /devices (viewer)          -> 200 18 devices
+POST /devices (viewer)         -> 403 {'detail': 'Insufficient permissions'}
+
+Admin writes (201/200) were verified on an isolated copy (file 62) to keep live records unchanged.
+devices after checks: 18

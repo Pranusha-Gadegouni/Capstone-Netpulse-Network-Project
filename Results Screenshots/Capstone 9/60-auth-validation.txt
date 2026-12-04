@@ -6,8 +6,8 @@ git diff --check passed for tracked changes.
 
 Live database: 18 devices, 4 alerts, 0 users. The original devices and alerts
 were preserved. A SQLite-consistent backup was created in local-backups before
-the user table was added. Demo passwords were not configured, so persistent
-users were not seeded and live-account login remains pending.
+the user table was added. Demo passwords were not configured at this point;
+they were later set locally and live users were seeded and verified (file 64).
 
 Isolated SQLite verification: seed tests insert two accounts, skip both on a
 second run, and preserve their existing hashes and roles. Admin and viewer

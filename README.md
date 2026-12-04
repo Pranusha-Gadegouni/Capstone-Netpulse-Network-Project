@@ -128,6 +128,7 @@ The ordered evidence set is grouped in `Results Screenshots/Capstone 1/` through
 | 56-58 | `56-auth-login.png`, `57-auth-admin.png`, `58-auth-viewer.png` | Login and role-specific dashboards using an isolated inventory copy and test accounts. |
 | 59-60 | `59-auth-401.png`, `60-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results. |
 | 61-63 | `61-ho9-seed-users-and-roles.*`, `62-ho9-api-401-403-checks.*`, `63-ho9-pytest-and-build.*` | User seed 2 then 0 with roles (no hashes); both logins 200, 401/403 checks, admin writes; 51 tests, build and lint passed. |
+| 64 | `64-ho9-live-users-and-logins.*` | Live database: 2 active users (admin, viewer) seeded idempotently; both logins 200, 401 without token, viewer write 403; 18 devices and 4 alerts preserved. |
 
 The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8001/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 

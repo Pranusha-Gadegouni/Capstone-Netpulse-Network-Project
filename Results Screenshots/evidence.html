@@ -154,7 +154,8 @@ SQLite: ix_alerts_device_id used by both alert joins; ix_alerts_timestamp_id use
 </div>
 <p><a href="Capstone%209/60-auth-validation.txt">Hands-on 9 validation results</a>: 51 backend tests passed; frontend build and lint passed. The isolated checks verified HTTP 401 for a missing token and HTTP 403 for a viewer write.</p>
 <p>Isolated copy of the live database (18 devices, 4 alerts) with locally generated demo passwords: <a href="Capstone%209/61-ho9-seed-users-and-roles.png">user seed run twice (2 then 0) and roles without hashes</a>, <a href="Capstone%209/62-ho9-api-401-403-checks.png">both logins 200, 401 for missing/invalid token, 403 for viewer writes, admin 201/200</a>, <a href="Capstone%209/63-ho9-pytest-and-build.png">pytest 51 passed, git diff --check, build and lint</a>.</p>
-<p><small>Mobile screenshots of the authenticated dashboard remain pending. The live database still has no seeded users; set DEMO_ADMIN_PASSWORD and DEMO_VIEWER_PASSWORD in your local .env and run <code>python -m scripts.seed_users</code> to create them.</small></p>
+<p>Live database after the learner set demo passwords locally: <a href="Capstone%209/64-ho9-live-users-and-logins.png">user seed run twice (2 then 0), admin and viewer active, both logins 200, 401 without a token, 403 for a viewer write</a>; 18 devices and 4 alerts preserved.</p>
+<p><small>Mobile screenshots of the authenticated dashboard remain pending.</small></p>
 </section>
 </main>
 </body>
