@@ -33,4 +33,4 @@ The signing secret and demo passwords belong in the ignored local `.env`, not in
 
 The screenshots for this lab use a separate SQLite copy and test-only accounts, not the live database. Mobile screenshots and manual verification against locally configured demo accounts remain pending when browser or credential setup is unavailable.
 
-Final validation on 2026-12-04: 51 backend tests passed with the existing Starlette/httpx warning; the frontend build and lint passed. The live database retained 18 devices and 4 alerts; no demo users were seeded because local demo passwords were not configured. Detailed results are in [36-auth-validation.txt](Results%20Screenshots/36-auth-validation.txt).
+Final validation on 2026-12-04: 51 backend tests passed with the existing Starlette/httpx warning; the frontend build and lint passed. The live database retained 18 devices and 4 alerts; no demo users were seeded because local demo passwords were not configured. Detailed results are in [41-auth-validation.txt](Results%20Screenshots/Capstone%209/41-auth-validation.txt).

@@ -5,8 +5,8 @@ A small FastAPI modular monolith with route, service, repository, and event resp
 Hands-on 9 security observations and baseline results are documented in [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md). The user table is additive; back up the existing database before applying schema changes.
 
 For the independent Hands-on 8 Django implementation, open
-[`Django/`](Django/) as a separate workspace and follow
-its [setup instructions](Django/README.md). It uses a separate Django
+[`django/`](django/) as a separate workspace and follow
+its [setup instructions](django/README.md). It uses a separate Django
 SQLite database and does not integrate with the FastAPI/React application.
 
 ## Run NetPulse
@@ -91,36 +91,38 @@ The alert analytics use a `LEFT OUTER JOIN` so devices without alerts remain vis
 
 ## Evidence Screenshots
 
-The ordered evidence set is in `Results Screenshots/`; its companion HTML index is `Results Screenshots/evidence.html`.
+The ordered evidence set is grouped in `Results Screenshots/Capstone 1/` through `Results Screenshots/Capstone 9/`. The companion [HTML index](Results%20Screenshots/evidence.html) links to the grouped files. Numbering runs continuously across the Capstone folders.
 
 | Order | File | What it documents |
 | --- | --- | --- |
-| 01 | `01-api-endpoints-overview.png` | Collapsed Swagger route groups for devices, alerts, and health. |
-| 02 | `02-swagger-api-execution-proof.png` | Expanded Swagger page with captured GET, POST, PATCH, probe, and alerts responses. This is a historical capture from 2026-11-30, before list filters and pagination were added; its “No parameters” label and sample records are not the current API state. |
-| 03 | `03-device-list-and-summary.png` | Device inventory and summary endpoint responses. |
-| 04 | `04-offline-status-update-and-alerts.png` | An online-to-offline update and the resulting alert workflow. |
-| 05 | `05-persisted-state-after-restart.png` | Device records returned after restarting the service. |
-| 06 | `06-test-run-26-passed.png` | An earlier 26-test run. |
-| 07 | `07-sqlite-persistence-git-commit.png` | SQLite persistence and database ignore-rule commit. |
-| 08 | `08-health-response-request-id.png` | Health response carrying its request ID. |
-| 09 | `09-patch-trace-events.png` and `09-patch-trace-events.jsonl` | Correlated status-change, alert-created, and request-completed events. |
-| 10 | `10-alert-persistence-check.png` and `10-alert-persistence-check.txt` | Alert counts before/after a transition and after a repeated offline update. |
-| 11 | `11-alerts-api-response.png` | Persisted alerts returned by `GET /alerts`. |
-| 12 | `12-redaction-test-output.png` and `12-redaction-test.jsonl` | Sensitive-field masking in structured logs. |
-| 13 | `13-full-pytest-result.png` and `13-full-pytest-result.txt` | Earlier full test result: 32 passed, 1 warning. |
-| 14 | `14-final-git-commit.png` and `14-final-git-commit.txt` | The request-tracing implementation commit. |
-| 15 | `15-react-dashboard-desktop.png` | Historical Hands-on 5 desktop dashboard (17 devices, 13 online, 4 offline). |
-| 16 | `16-react-dashboard-mobile.png` | Historical Hands-on 5 responsive dashboard and scrollable inventory table. |
-| 17 | `17-frontend-build.txt` | Earlier Vite production build and lint output. |
-| 18 | `18-react-device-registration-desktop.png` | Hands-on 6 desktop dashboard with the registered Chennai router and 18/14/4 totals. |
-| 19 | `19-add-device-form.png` | Add Device form populated with the lab example values, before submission. |
-| 20 | `20-search-and-filters.png` | Backend-filtered Chennai router result with online status selected. |
-| 21 | `21-react-dashboard-mobile.png` | Hands-on 6 responsive mobile dashboard with registration and filters. |
-| 22 | `22-hands-on-7-dashboard-desktop.png` | Live analytics dashboard showing device distribution, repeated alerts, latest alerts, and inventory. |
-| 23 | `23-hands-on-7-dashboard-mobile.png` | Live responsive Hands-on 7 analytics dashboard on a narrow viewport. |
-| 24 | `24-hands-on-7-validation.txt` | Live endpoint totals, idempotent demo seed results, SQLite query plans, backup path, and final validations. |
-| 32-34 | `32-auth-login.png`, `33-auth-admin.png`, `34-auth-viewer.png` | Login and role-specific dashboards using an isolated inventory copy and test accounts. |
-| 35-36 | `35-auth-401.png`, `36-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results, including pending checks. |
+| 01-05 | Capstone 1: `01-six-swagger-endpoints.png` … `05-pytest-result.png` | Hands-on 1 baseline: six endpoints, registration, one alert after two offline updates, 11 tests passed. |
+| 06 | `06-api-endpoints-overview.png` | Collapsed Swagger route groups for devices, alerts, and health. |
+| 07 | `07-swagger-api-execution-proof.png` | Expanded Swagger page with captured GET, POST, PATCH, probe, and alerts responses. This is a historical capture from 2026-11-30, before list filters and pagination were added; its “No parameters” label and sample records are not the current API state. |
+| 08 | `08-device-list-and-summary.png` | Device inventory and summary endpoint responses. |
+| 09 | `09-test-run-26-passed.png` | An earlier 26-test run. |
+| 10 | `10-persisted-state-after-restart.png` | Device records returned after restarting the service. |
+| 11 | `11-sqlite-persistence-git-commit.png` | SQLite persistence and database ignore-rule commit. |
+| 12 | `12-offline-status-update-and-alerts.png` | An online-to-offline update and the resulting alert workflow. |
+| 13 | `13-health-response-request-id.png` | Health response carrying its request ID. |
+| 14 | `14-patch-trace-events.png` and `14-patch-trace-events.jsonl` | Correlated status-change, alert-created, and request-completed events. |
+| 15 | `15-alert-persistence-check.png` and `15-alert-persistence-check.txt` | Alert counts before/after a transition and after a repeated offline update. |
+| 16 | `16-alerts-api-response.png` | Persisted alerts returned by `GET /alerts`. |
+| 17 | `17-redaction-test-output.png` and `17-redaction-test.jsonl` | Sensitive-field masking in structured logs. |
+| 18 | `18-full-pytest-result.png` and `18-full-pytest-result.txt` | Earlier full test result: 32 passed, 1 warning. |
+| 19 | `19-final-git-commit.png` and `19-final-git-commit.txt` | The request-tracing implementation commit. |
+| 20 | `20-react-dashboard-desktop.png` | Historical Hands-on 5 desktop dashboard (17 devices, 13 online, 4 offline). |
+| 21 | `21-react-dashboard-mobile.png` | Historical Hands-on 5 responsive dashboard and scrollable inventory table. |
+| 22 | `22-frontend-build.txt` | Earlier Vite production build and lint output. |
+| 23 | `23-react-device-registration-desktop.png` | Hands-on 6 desktop dashboard with the registered Chennai router and 18/14/4 totals. |
+| 24 | `24-add-device-form.png` | Add Device form populated with the lab example values, before submission. |
+| 25 | `25-search-and-filters.png` | Backend-filtered Chennai router result with online status selected. |
+| 26 | `26-react-dashboard-mobile.png` | Hands-on 6 responsive mobile dashboard with registration and filters. |
+| 27 | `27-hands-on-7-dashboard-desktop.png` | Live analytics dashboard showing device distribution, repeated alerts, latest alerts, and inventory. |
+| 28 | `28-hands-on-7-dashboard-mobile.png` | Live responsive Hands-on 7 analytics dashboard on a narrow viewport. |
+| 29 | `29-hands-on-7-validation.txt` | Live endpoint totals, idempotent demo seed results, SQLite query plans, backup path, and final validations. |
+| 30-36 | Capstone 8: `30-django-empty-dashboard.png` … `36-django-test-results.png` | Hands-on 8 Django dashboard, inventory, filters, validation, mobile view, and tests. |
+| 37-39 | `37-auth-login.png`, `38-auth-admin.png`, `39-auth-viewer.png` | Login and role-specific dashboards using an isolated inventory copy and test accounts. |
+| 40-41 | `40-auth-401.png`, `41-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results, including pending checks. |
 
 The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8001/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 

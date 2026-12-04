@@ -18,6 +18,9 @@ p { margin: 7px 0; font-size: 13px; line-height: 1.55; }
 pre { margin: 10px 0 0; padding: 13px; background: #10232f; color: #e5f1f5; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; line-height: 1.5; }
 strong { color: #126b60; }
 small { color: #51616d; }
+.evidence-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.evidence-images a { color: #126b60; font-size: 13px; font-weight: bold; }
+.evidence-images img { display: block; width: 100%; height: 220px; object-fit: contain; object-position: top; margin-bottom: 8px; border: 1px solid #c9d4db; background: #edf2f5; }
 </style>
 </head>
 <body>
@@ -25,21 +28,27 @@ small { color: #51616d; }
 <header id="overview">
 <h1>NetPulse Submission Evidence</h1>
 <p>Evidence captured 2026-11-30 to 2026-12-04. Test data uses synthetic device IDs and documentation-only IP ranges; no credentials or personal data.</p>
+<p>Evidence is organized into Capstone 1 through Capstone 9 folders.</p>
 </header>
+<section id="hands-on-1-4">
+<h2>Hands-on 1–4 evidence</h2>
+<p>Early captures are sorted by lab requirements: Capstone 1 (01–05), Capstone 2 (06–09), Capstone 3 (10–11), Capstone 4 (12–19). Capstone 1 evidence was captured from the Hands-on 1 baseline commit; see its README.</p>
+<p><a href="Capstone%201/README.md">Capstone 1</a> | <a href="Capstone%202/README.md">Capstone 2</a> | <a href="Capstone%203/README.md">Capstone 3</a> | <a href="Capstone%204/README.md">Capstone 4</a></p>
+</section>
 <section id="endpoints">
 <h2>1. Existing API endpoints</h2>
-<p>Swagger UI routes overview: <strong>01-api-endpoints-overview.png</strong></p>
-<p>Device list and summary responses: <strong>03-device-list-and-summary.png</strong></p>
+<p>Swagger UI routes overview: <strong>06-api-endpoints-overview.png</strong></p>
+<p>Device list and summary responses: <strong>08-device-list-and-summary.png</strong></p>
 <p>Documented groups and routes: devices (list, create, summary, probe, get, status update), alerts (list), health.</p>
 </section>
 <section id="swagger-execution">
 <h2>2. Expanded Swagger execution proof</h2>
-<p><strong>02-swagger-api-execution-proof.png</strong> shows the expanded interactive API documentation with captured successful GET, POST, PATCH, probe, and alerts responses.</p>
+<p><strong>07-swagger-api-execution-proof.png</strong> shows the expanded interactive API documentation with captured successful GET, POST, PATCH, probe, and alerts responses.</p>
 <p><small>This capture is from 2026-11-30, before Hands-on 5 added device-list filters and pagination. Its “No parameters” label and sample records describe that earlier run, not the current API or live database.</small></p>
 </section>
 <section id="response">
 <h2>3. Response request ID</h2>
-<p>Swagger health response screenshot: <strong>08-health-response-request-id.png</strong></p>
+<p>Swagger health response screenshot: <strong>13-health-response-request-id.png</strong></p>
 <pre>HTTP 200
 x-request-id: 993d28ba36e84c0b85810757b15a1668
 {"status":"ok"}</pre>
@@ -47,7 +56,7 @@ x-request-id: 993d28ba36e84c0b85810757b15a1668
 <section id="trace">
 <h2>4. PATCH events sharing lab-trace-401</h2>
 <p>Device <strong>d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0</strong>; response was HTTP 200 with x-request-id: lab-trace-401.</p>
-<p>PATCH response screenshot: <strong>04-offline-status-update-and-alerts.png</strong>. Structured events: <strong>09-patch-trace-events.png</strong> and <strong>09-patch-trace-events.jsonl</strong>.</p>
+<p>PATCH response screenshot: <strong>12-offline-status-update-and-alerts.png</strong>. Structured events: <strong>14-patch-trace-events.png</strong> and <strong>14-patch-trace-events.jsonl</strong>.</p>
 <pre>{"device_id":"d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0","previous_status":"online","status":"offline","event":"device_status_changed","request_id":"lab-trace-401","level":"info","logger":"app.services.device_service","timestamp":"2026-11-30T10:20:50.395978Z"}
 {"device_id":"d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0","event":"offline_alert_created","request_id":"lab-trace-401","level":"info","logger":"app.services.device_service","timestamp":"2026-11-30T10:20:50.396271Z"}
 {"request_id":"lab-trace-401","method":"PATCH","path":"/devices/{device_id}/status","status_code":200,"duration_ms":33.27,"event":"request_completed","level":"info","logger":"app.main","timestamp":"2026-11-30T10:20:50.424962Z"}</pre>
@@ -56,19 +65,19 @@ x-request-id: 993d28ba36e84c0b85810757b15a1668
 <h2>5. Persisted alert and repeat-update check</h2>
 <p>GET /alerts count before transition: <strong>2</strong>. After online-to-offline: <strong>3</strong>. After repeated offline-to-offline: <strong>3</strong>.</p>
 <pre>{"device_id":"d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0","message":"Device d2b8d6f0-75d8-4dd3-a63b-c5dcd8138dd0 went offline.","timestamp":"2026-11-30T10:20:50.396144Z"}</pre>
-<p><small>Alert count check: <strong>10-alert-persistence-check.png</strong> and <strong>10-alert-persistence-check.txt</strong>. GET /alerts response: <strong>11-alerts-api-response.png</strong>.</small></p>
-<p>Device state after restart: <strong>05-persisted-state-after-restart.png</strong>.</p>
+<p><small>Alert count check: <strong>15-alert-persistence-check.png</strong> and <strong>15-alert-persistence-check.txt</strong>. GET /alerts response: <strong>16-alerts-api-response.png</strong>.</small></p>
+<p>Device state after restart: <strong>10-persisted-state-after-restart.png</strong>.</p>
 </section>
 <section id="redaction">
 <h2>6. Redaction test output</h2>
 <p>Test: test_redaction_masks_sensitive_fields_in_json. Synthetic values only.</p>
-<p><strong>12-redaction-test-output.png</strong> and <strong>12-redaction-test.jsonl</strong>.</p>
+<p><strong>17-redaction-test-output.png</strong> and <strong>17-redaction-test.jsonl</strong>.</p>
 <pre>{"token":"***","API_KEY":"***","device_id":"RTRTEST","event":"redaction_demo","level":"info","logger":"submission.redaction","timestamp":"2026-11-30T10:27:05.039985Z"}
 Focused test: 1 passed</pre>
 </section>
 <section id="pytest">
 <h2>7. Full pytest result</h2>
-<p><strong>13-full-pytest-result.png</strong> and <strong>13-full-pytest-result.txt</strong>.</p>
+<p><strong>18-full-pytest-result.png</strong> and <strong>18-full-pytest-result.txt</strong>.</p>
 <pre>$ .venv/bin/python -m pytest -q
 ................................                                         [100%]
 
@@ -77,26 +86,26 @@ Focused test: 1 passed</pre>
 </section>
 <section id="commit">
 <h2>8. Final Git commit</h2>
-<p><strong>14-final-git-commit.png</strong> and <strong>14-final-git-commit.txt</strong>.</p>
+<p><strong>19-final-git-commit.png</strong> and <strong>19-final-git-commit.txt</strong>.</p>
 <pre>9d85b9f Harden NetPulse request tracing and test isolation
 7 files changed, 458 insertions(+), 31 deletions(-)</pre>
 </section>
 <section id="walkthrough">
 <h2>Additional walkthrough captures</h2>
-<p>Overview of API operations: <strong>01-api-endpoints-overview.png</strong>. Offline status and alert workflow: <strong>04-offline-status-update-and-alerts.png</strong>.</p>
-<p>Test run summary: <strong>06-test-run-26-passed.png</strong>. SQLite persistence commit and database ignore rule: <strong>07-sqlite-persistence-git-commit.png</strong>.</p>
+<p>Overview of API operations: <strong>06-api-endpoints-overview.png</strong>. Offline status and alert workflow: <strong>12-offline-status-update-and-alerts.png</strong>.</p>
+<p>Test run summary: <strong>09-test-run-26-passed.png</strong>. SQLite persistence commit and database ignore rule: <strong>11-sqlite-persistence-git-commit.png</strong>.</p>
 </section>
 <section id="dashboard">
 <h2>9. React device dashboard (Hands-on 5)</h2>
-<p>Historical desktop inventory: <strong>15-react-dashboard-desktop.png</strong>. Historical responsive layout: <strong>16-react-dashboard-mobile.png</strong>.</p>
-<p>Earlier Vite production build output: <strong>17-frontend-build.txt</strong>. These captures predate Hands-on 6 and show 17 devices, 13 online, and 4 offline.</p>
+<p>Historical desktop inventory: <strong>20-react-dashboard-desktop.png</strong>. Historical responsive layout: <strong>21-react-dashboard-mobile.png</strong>.</p>
+<p>Earlier Vite production build output: <strong>22-frontend-build.txt</strong>. These captures predate Hands-on 6 and show 17 devices, 13 online, and 4 offline.</p>
 </section>
 <section id="hands-on-6">
 <h2>10. Hands-on 6 registration and filtering</h2>
-<p><a href="18-react-device-registration-desktop.png"><strong>18-react-device-registration-desktop.png</strong></a> shows the full inventory after registration: 18 devices, 14 online, and 4 offline.</p>
-<p><a href="19-add-device-form.png"><strong>19-add-device-form.png</strong></a> shows the Add Device form filled with the lab example, before submission.</p>
-<p><a href="20-search-and-filters.png"><strong>20-search-and-filters.png</strong></a> shows the single Chennai router result with search, online status, and Router filters combined.</p>
-<p><a href="21-react-dashboard-mobile.png"><strong>21-react-dashboard-mobile.png</strong></a> shows the responsive Hands-on 6 dashboard.</p>
+<p><a href="Capstone%206/23-react-device-registration-desktop.png"><strong>23-react-device-registration-desktop.png</strong></a> shows the full inventory after registration: 18 devices, 14 online, and 4 offline.</p>
+<p><a href="Capstone%206/24-add-device-form.png"><strong>24-add-device-form.png</strong></a> shows the Add Device form filled with the lab example, before submission.</p>
+<p><a href="Capstone%206/25-search-and-filters.png"><strong>25-search-and-filters.png</strong></a> shows the single Chennai router result with search, online status, and Router filters combined.</p>
+<p><a href="Capstone%206/26-react-dashboard-mobile.png"><strong>26-react-dashboard-mobile.png</strong></a> shows the responsive Hands-on 6 dashboard.</p>
 <pre>Backend tests: 38 passed, 1 existing Starlette/httpx deprecation warning.
 Frontend: npm run build passed; npm run lint passed.
 Registration: POST /devices returned 201; the generated-ID device persisted and appeared in GET /devices.
@@ -104,10 +113,10 @@ Filtering: GET /devices?search=Chennai&amp;status=online&amp;device_type=router 
 </section>
 <section id="hands-on-7">
 <h2>11. Hands-on 7 analytics and dashboard</h2>
-<p><a href="22-hands-on-7-dashboard-desktop.png"><strong>22-hands-on-7-dashboard-desktop.png</strong></a> shows the live totals, grouped stacked bars, repeated-alert device, latest alerts, and inventory. <a href="23-hands-on-7-dashboard-mobile.png"><strong>23-hands-on-7-dashboard-mobile.png</strong></a> captures the responsive view.</p>
+<p><a href="Capstone%207/27-hands-on-7-dashboard-desktop.png"><strong>27-hands-on-7-dashboard-desktop.png</strong></a> shows the live totals, grouped stacked bars, repeated-alert device, latest alerts, and inventory. <a href="Capstone%207/28-hands-on-7-dashboard-mobile.png"><strong>28-hands-on-7-dashboard-mobile.png</strong></a> captures the responsive view.</p>
 <p>The live Swagger operation <code>GET /analytics/devices</code> returned HTTP 200: 18 devices (14 online, 4 offline), 4 alerts, and 1 repeated-alert device (Branch-Router-02). Latest alert IDs were 4, 3, 2, 1 in timestamp order.</p>
 <p>The repeatable seed created alert IDs 1–4, then a second run skipped all 4 without adding records. The SQLite backup is stored locally at <code>local-backups/netpulse-before-hands-on-7-alerts-20261204-035647-652067.db</code>; local database and backups are excluded from Git.</p>
-<p>See <a href="24-hands-on-7-validation.txt"><strong>24-hands-on-7-validation.txt</strong></a> for the actual query plans, backup details, and validation commands.</p>
+<p>See <a href="Capstone%207/29-hands-on-7-validation.txt"><strong>29-hands-on-7-validation.txt</strong></a> for the actual query plans, backup details, and validation commands.</p>
 <pre>Backend: 44 passed, 1 existing Starlette/httpx deprecation warning.
 Frontend: npm run build and npm run lint passed.
 SQLite: ix_alerts_device_id used by both alert joins; ix_alerts_timestamp_id used for latest-alert ordering.</pre>
@@ -116,15 +125,27 @@ SQLite: ix_alerts_device_id used by both alert joins; ix_alerts_timestamp_id use
 <h2>12. Hands-on 8 independent Django workspace</h2>
 <p>Hands-on 8 screenshots and validation are stored alongside the earlier results in this folder:</p>
 <ul>
-<li><a href="25-django-empty-dashboard.png">Empty dashboard before seeding</a></li>
-<li><a href="26-django-dashboard-seeded.png">Seeded dashboard: 15 devices, 11 online, 4 offline, 5 locations</a></li>
-<li><a href="27-django-inventory.png">Django device inventory</a></li>
-<li><a href="28-django-search-and-filters.png">Search and filter results</a></li>
-<li><a href="29-django-validation.txt">Seed, ORM and validation results</a></li>
-<li><a href="30-django-dashboard-mobile.png">Mobile dashboard</a></li>
-<li><a href="31-django-test-results.png">Passing Django tests</a></li>
+<li><a href="Capstone%208/30-django-empty-dashboard.png">Empty dashboard before seeding</a></li>
+<li><a href="Capstone%208/31-django-dashboard-seeded.png">Seeded dashboard: 15 devices, 11 online, 4 offline, 5 locations</a></li>
+<li><a href="Capstone%208/32-django-inventory.png">Django device inventory</a></li>
+<li><a href="Capstone%208/33-django-search-and-filters.png">Search and filter results</a></li>
+<li><a href="Capstone%208/34-django-validation.txt">Seed, ORM and validation results</a></li>
+<li><a href="Capstone%208/35-django-dashboard-mobile.png">Mobile dashboard</a></li>
+<li><a href="Capstone%208/36-django-test-results.png">Passing Django tests</a></li>
 </ul>
-<p>The live Admin screenshot remains to be captured after signing in; instructions are in the <a href="../Django/README.md">Django project README</a>.</p>
+<p>The live Admin screenshot remains to be captured after signing in; instructions are in the <a href="../django/README.md">Django project README</a>.</p>
+</section>
+<section id="hands-on-9">
+<h2>13. Hands-on 9 authentication and permissions</h2>
+<p>Login and dashboard captures use an isolated copy of the inventory with test-only accounts. Select an image to open it at full size.</p>
+<div class="evidence-images">
+<a href="Capstone%209/37-auth-login.png"><img src="Capstone%209/37-auth-login.png" alt="NetPulse sign-in screen">Login screen</a>
+<a href="Capstone%209/38-auth-admin.png"><img src="Capstone%209/38-auth-admin.png" alt="Admin dashboard with Add Device control">Admin dashboard</a>
+<a href="Capstone%209/39-auth-viewer.png"><img src="Capstone%209/39-auth-viewer.png" alt="Viewer dashboard without write controls">Viewer dashboard</a>
+<a href="Capstone%209/40-auth-401.png"><img src="Capstone%209/40-auth-401.png" alt="Anonymous API request rejected with an invalid credentials or token message">Anonymous request response</a>
+</div>
+<p><a href="Capstone%209/41-auth-validation.txt">Hands-on 9 validation results</a>: 51 backend tests passed; frontend build and lint passed. The isolated checks verified HTTP 401 for a missing token and HTTP 403 for a viewer write.</p>
+<p><small>Live demo accounts and mobile visual verification remain pending. The live database contains 18 devices, 4 alerts, and no seeded users.</small></p>
 </section>
 </main>
 </body>
