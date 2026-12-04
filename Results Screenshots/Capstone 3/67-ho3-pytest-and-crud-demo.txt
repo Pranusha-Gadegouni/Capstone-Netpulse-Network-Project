@@ -1,0 +1,9 @@
+$ python -m pytest -q   # Hands-on 3 commit f06d4cd
+..........................                                               [100%]
+26 passed, 1 warning in 1.94s
+
+$ python -m examples.sqlite_crud_demo
+CREATE: added CRUD Demo Router (33de3ebb-3c42-4c70-899e-7b83c9d93c48)
+READ: found CRUD Demo Router with status online
+UPDATE: changed CRUD Demo Router status to offline
+DELETE: session.delete() removed the sample device from the temporary database (True)

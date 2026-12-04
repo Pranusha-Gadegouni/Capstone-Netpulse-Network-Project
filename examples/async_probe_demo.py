@@ -1,39 +1,27 @@
 import asyncio
-import json
+import time
 
-from app.models import DeviceCreate
-from app.repositories.device_repository import InMemoryDeviceRepository
-from app.services.device_service import DeviceService
 from app.services.probe import simulate_device_probe
+
+SAMPLE_DEVICE_IDS = ("RTR-101", "SW-102", "SRV-103")
+
+
+async def probe_sequentially() -> list[dict[str, str | bool]]:
+    return [await simulate_device_probe(device_id) for device_id in SAMPLE_DEVICE_IDS]
+
+
+async def probe_concurrently() -> list[dict[str, str | bool]]:
+    return list(await asyncio.gather(*(simulate_device_probe(device_id) for device_id in SAMPLE_DEVICE_IDS)))
 
 
 async def main() -> None:
-    repository = InMemoryDeviceRepository()
-    service = DeviceService(repository)
-
-    router = service.register(
-        DeviceCreate(
-            name="Branch Router",
-            device_type="router",
-            ip_address="192.0.2.10",
-        )
-    )
-    server = service.register(
-        DeviceCreate(
-            name="Application Server",
-            device_type="server",
-            ip_address="192.0.2.11",
-        )
-    )
-    service.update_status(router.device_id, "offline")
-    probe_result = await simulate_device_probe(str(server.device_id))
-
-    result = {
-        "devices": [device.model_dump(mode="json") for device in service.list()],
-        "alerts": [alert.model_dump(mode="json") for alert in repository.list_alerts()],
-        "probe": probe_result,
-    }
-    print(json.dumps(result, indent=2))
+    for label, run in (("Sequential", probe_sequentially), ("Concurrent", probe_concurrently)):
+        started = time.perf_counter()
+        results = await run()
+        elapsed = time.perf_counter() - started
+        print(f"{label} probes ({len(results)} results) in {elapsed:.2f} seconds:")
+        for result in results:
+            print(f"  {result}")
 
 
 if __name__ == "__main__":

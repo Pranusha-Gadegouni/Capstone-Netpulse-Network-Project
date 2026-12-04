@@ -129,6 +129,8 @@ The ordered evidence set is grouped in `Results Screenshots/Capstone 1/` through
 | 59-60 | `59-auth-401.png`, `60-auth-validation.txt` | Live anonymous response and Hands-on 9 validation results. |
 | 61-63 | `61-ho9-seed-users-and-roles.*`, `62-ho9-api-401-403-checks.*`, `63-ho9-pytest-and-build.*` | User seed 2 then 0 with roles (no hashes); both logins 200, 401/403 checks, admin writes; 51 tests, build and lint passed. |
 | 64 | `64-ho9-live-users-and-logins.*` | Live database: 2 active users (admin, viewer) seeded idempotently; both logins 200, 401 without token, viewer write 403; 18 devices and 4 alerts preserved. |
+| 65-66 | Capstone 2: `65-ho2-async-probe-demo.*`, `66-ho2-pytest-result.*` | `python -m examples.async_probe_demo`: sequential 0.60 s vs concurrent 0.20 s; Hands-on 2 commit 18 tests passed. |
+| 67-71 | Capstone 3: `67-ho3-pytest-and-crud-demo.*` … `71-ho3-devices-after-restart.png` | Hands-on 3 commit with a fresh SQLite file: 26 tests and CRUD demo; /docs; two devices and summary; one offline alert; data after restart. |
 
 The Swagger execution image records an earlier API run; use the current OpenAPI page at `http://127.0.0.1:8001/docs` to inspect the filter and pagination parameters now supported by `GET /devices`.
 
