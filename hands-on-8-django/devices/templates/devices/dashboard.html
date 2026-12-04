@@ -1,0 +1,23 @@
+{% extends "devices/base.html" %}
+{% block title %}Overview | NetPulse{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">NETWORK OPERATIONS <span>/</span> OVERVIEW</div><h1>Network overview</h1><p>Monitor your device inventory and network health at a glance.</p></div>
+  <a class="button button-primary" href="{% url 'admin:devices_device_add' %}"><span aria-hidden="true">+</span> Add Device</a>
+</div>
+<div class="section-label"><div><span class="section-kicker">LIVE INVENTORY</span><h2>Device health</h2></div><span class="live"><i></i> ORM DATA</span></div>
+<section class="metrics" aria-label="Device overview totals">
+  <article class="metric metric-total"><div class="metric-heading"><span>Total devices</span><span class="metric-symbol">▦</span></div><strong>{{ totals.total }}</strong><p>Registered devices</p></article>
+  <article class="metric metric-online"><div class="metric-heading"><span>Online</span><span class="metric-symbol">✓</span></div><strong>{{ totals.online }}</strong><p>Operating normally</p></article>
+  <article class="metric metric-offline"><div class="metric-heading"><span>Offline</span><span class="metric-symbol">!</span></div><strong>{{ totals.offline }}</strong><p>Require attention</p></article>
+  <article class="metric metric-locations"><div class="metric-heading"><span>Locations</span><span class="metric-symbol">⌖</span></div><strong>{{ totals.locations }}</strong><p>Distinct sites</p></article>
+</section>
+<section class="overview-grid">
+  <article class="overview-card">
+    <div class="card-icon">◈</div><div><span class="section-kicker">DEVICE INVENTORY</span><h2>All your devices, one place.</h2><p>Explore your network inventory, search by device or site, and narrow results by type or status.</p><a class="text-link" href="{% url 'devices:device_list' %}">View device inventory <span aria-hidden="true">→</span></a></div>
+  </article>
+  <article class="overview-card">
+    <div class="card-icon secondary">⚙</div><div><span class="section-kicker">ADMINISTRATION</span><h2>Manage with Django Admin.</h2><p>Add and maintain device records using the built-in administration workspace.</p><a class="text-link" href="{% url 'admin:index' %}">Open administration <span aria-hidden="true">→</span></a></div>
+  </article>
+</section>
+{% endblock %}

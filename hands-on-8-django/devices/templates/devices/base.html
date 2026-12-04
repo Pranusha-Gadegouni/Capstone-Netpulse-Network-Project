@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a4b">
+  <title>{% block title %}NetPulse{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'devices/styles.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'devices:dashboard' %}"><span class="brand-mark">N</span> NetPulse<span class="brand-dot">.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="{% url 'devices:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Overview</a>
+        <a href="{% url 'devices:device_list' %}" {% if request.resolver_match.url_name == 'device_list' %}aria-current="page"{% endif %}>Devices</a>
+        <a href="{% url 'admin:index' %}">Admin</a>
+      </nav>
+      <span class="environment"><span></span> DJANGO WORKSPACE</span>
+    </div>
+  </header>
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer"><span>NETPULSE / NETWORK OPERATIONS</span><span>Powered by Django &amp; SQLite</span></footer>
+</body>
+</html>

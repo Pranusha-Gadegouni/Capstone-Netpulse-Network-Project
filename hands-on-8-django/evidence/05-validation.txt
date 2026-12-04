@@ -1,0 +1,35 @@
+NetPulse Hands-on 8 — local verification, 2026-12-04
+
+Independent workspace: hands-on-8-django/
+Python 3.12.3, Django 5.2.20, separate db.sqlite3.
+
+Before seeding: dashboard 0 total / 0 online / 0 offline / 0 locations.
+
+$ python manage.py seed_devices
+Created: 15; existing: 0; current total: 15.
+$ python manage.py seed_devices
+Created: 0; existing: 15; current total: 15.
+
+After seeding: 15 total / 11 online / 4 offline / 5 locations.
+Router/Switch/Server: 5 each.
+ORM counts: Offline 4; Router 5; Chennai 3.
+device_name__icontains="Core": Chennai Core Router, Chennai Core Switch.
+
+Browser interaction:
+- Search Hyderabad, type Router, status Offline returned RTR-103 only.
+- Clear filters restored all 15 rows.
+- Add Device redirected an unauthenticated browser to the Admin login, preserving
+  /admin/devices/device/add/ as the next destination.
+
+Automated validation:
+- python manage.py check: System check identified no issues.
+- python manage.py makemigrations --check --dry-run: No changes detected.
+- python manage.py showmigrations devices: [X] 0001_initial.
+- python manage.py test: 11 tests passed in an isolated test database.
+- Tests cover model defaults and uniqueness, Admin registration, Admin CRUD,
+  Admin search and filters, dashboard totals, inventory filters and empty
+  states, and seed idempotency and preservation of existing learner records.
+
+Live Admin screenshot: not captured; create a superuser interactively and sign
+in to /admin/ to capture this evidence. No credentials were created by the
+implementation or stored in this repository.

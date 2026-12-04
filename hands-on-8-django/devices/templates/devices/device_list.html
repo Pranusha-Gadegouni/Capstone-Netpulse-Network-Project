@@ -1,0 +1,30 @@
+{% extends "devices/base.html" %}
+{% block title %}Devices | NetPulse{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">NETWORK OPERATIONS <span>/</span> DEVICE INVENTORY</div><h1>Device inventory</h1><p>Search and filter your registered network devices.</p></div>
+  <a class="button button-primary" href="{% url 'admin:devices_device_add' %}"><span aria-hidden="true">+</span> Add Device</a>
+</div>
+<section class="inventory" aria-labelledby="inventory-title">
+  <div class="inventory-heading"><div><span class="section-kicker">LIVE INVENTORY</span><h2 id="inventory-title">Registered devices <span class="count">{{ devices|length }}</span></h2></div><span class="live"><i></i> LIVE DATA</span></div>
+  <form method="get" class="filters">
+    <label class="search">Search<input type="search" name="search" value="{{ search }}" placeholder="Name, ID, IP or location"></label>
+    <label>Device type<select name="device_type"><option value="">All types</option>{% for value, label in device_types %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Status<select name="status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="button button-primary filter-button" type="submit">Apply filters</button>
+    <a class="button button-secondary" href="{% url 'devices:device_list' %}">Clear filters</a>
+  </form>
+  {% if devices %}
+  <div class="table-scroll"><table>
+    <thead><tr><th>Device ID</th><th>Device name</th><th>Type</th><th>IP address</th><th>Status</th><th>Location</th><th>Created</th></tr></thead>
+    <tbody>{% for device in devices %}<tr>
+      <td><span class="device-id">{{ device.device_id }}</span></td><td class="device-name">{{ device.device_name }}</td><td>{{ device.device_type }}</td><td><code>{{ device.ip_address }}</code></td>
+      <td><span class="status {% if device.status == 'Online' %}online{% else %}offline{% endif %}"><i></i>{{ device.status }}</span></td><td>{{ device.location }}</td><td>{{ device.created_at|date:"M j, Y" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">⌕</div><h3>No devices found</h3><p>{% if search or selected_type or selected_status %}Try another search or clear the selected filters.{% else %}There are no devices in the inventory yet.{% endif %}</p></div>
+  {% endif %}
+  <div class="inventory-footer">Device records are served directly from the Django database.</div>
+</section>
+{% endblock %}
